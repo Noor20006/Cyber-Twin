@@ -77,7 +77,7 @@ python -m src.model.export app/dashboard.html  # Rebuild the standalone HTML das
 streamlit run app/streamlit_app.py      # Launch the interactive Streamlit dashboard
 ```
 
-The Streamlit dashboard reads the checked-in batch results if present. On Windows, use the virtual environment's executables directly:
+The Streamlit dashboard is split into **Overview, Network Twin, Path Lab, Live Simulation, Fix Planner, and Experiments** pages. Its synthetic network graph and animated path walkthrough use the local model data. The dashboard reads checked-in batch results if present. On Windows, use the virtual environment's executables directly:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.twin.plot
@@ -125,7 +125,9 @@ src/
 app/
   dashboard_template.html    # Offline dark SOC console template (6 screens + detection race demo)
   dashboard.html             # Exported self-contained SOC console
-  streamlit_app.py           # Streamlit + Plotly dashboard
+  streamlit_app.py           # Multi-page Streamlit navigation and global controls
+  pages/                     # Overview, network twin, path lab, live run, fixes, experiments
+  ui/shared.py               # Shared theme, scenario data, graph, and animated path helpers
 experiments/
   run.py                     # 500-seed batch runner + dark SOC matplotlib plots
   results/                   # results.json, metrics.csv, *.png
@@ -134,7 +136,7 @@ docs/
   cve_review.md              # Hand-verification CVE table with source URLs
   demo_script.md             # 5-minute viva demo script
   viva_qa.md                 # 15 likely viva questions with answers
-tests/                       # 24 unit tests (data, firewall, model, remediation, explainer)
+tests/                       # Unit tests for ingestion, model, remediation, explainer, and dashboard visuals
 ```
 
 ---
