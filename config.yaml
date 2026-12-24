@@ -1,0 +1,20 @@
+# Every number here is OUR ASSUMPTION, not a measured fact. Phase 4 tests sensitivity.
+max_steps: 336            # 1 step = 1 hour (14 days)
+attacker:
+  strategy: utility       # utility | random | greedy
+  skill: 0.6              # exploit success = skill x exploitability / 3.9
+  stealth: 0.5            # lowers detection: p x (1 - stealth/2)
+  login_success: 0.9      # login with a stolen account = skill x this
+  w_goal: 1.0             # utility: prefer zones nearer the PLC
+  w_success: 1.0          # utility: prefer likely actions
+  w_risk: 0.5             # utility: avoid watched zones
+  noise: 0.3              # randomness added to each score
+users:
+  phish_open_per_hour: 0.004
+  training: 0.0           # 0..1, multiplies the open rate by (1 - training)
+defender:
+  detect: {Enterprise: 0.05, DMZ: 0.10, OT Control: 0.15, Field: 0.15}
+  response_delay: 8       # hours from alert to action
+  actions_per_day: 3
+  ot_window_every: 168    # OT patching only in a weekly window
+  ot_window_hours: 4
