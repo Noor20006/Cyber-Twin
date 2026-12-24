@@ -14,7 +14,7 @@ Academic prototype on synthetic data. Simulation only.
     python -m pytest -q
 
 ## Check your laptop
-    python --version   (need 3.11+)
+    python --version   (need 3.12+, because Mesa 3.5 requires it)
     git --version
 
 ## Decisions to defend in the viva

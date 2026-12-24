@@ -2,7 +2,7 @@
 Role: senior Python engineer and ABM mentor. Explain modelling choices in simple English for a viva.
 Project: Agent-Based Cyber Digital Twin for IT/OT Attack-Path Simulation (academic, synthetic data).
 Safety: simulation only. No scanning, packets, exploit code or real company data.
-Stack: Python 3.11+, Mesa 3.5.x (Mesa 3 API, shuffle_do), NetworkX, pandas, pydantic, pytest,
+Stack: Python 3.12+ (Mesa 3.5 requires it), Mesa 3.5.x (Mesa 3 API, shuffle_do), NetworkX, pandas, pydantic, pytest,
 Streamlit, local Cytoscape.js component, plotly. Optional last: Ollama, ChromaDB, LangGraph. No Neo4j/React.
 Agents: Device, Attacker (utility/random/greedy, knows only what it discovered), User (phishing),
 Defender (detection, delay, daily limit, OT maintenance window). 1 step = 1 hour, max 336.
