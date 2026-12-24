@@ -7,39 +7,83 @@ Academic prototype inspired by Frenos (`frenos.io`) for university Agent-Based M
 
 ## Quick Start
 
+### Requirements
+- Python 3.12 or newer.
+- Packages listed in `requirements.txt` (installed in the setup below).
+- Windows, macOS, or Linux. Ollama is optional and is not needed for the simulation or dashboard.
+
+### Windows PowerShell
+Open PowerShell in the project directory (the folder containing `requirements.txt`) and run each command one at a time:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+```
+
+These commands call the virtual environment's Python directly, so PowerShell activation is not required.
+
+### macOS or Linux
+Run these commands from the project directory:
+
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### Run Tests (24 passing)
-```bash
-python -m pytest -q
-```
+### Run a simulation
 
-### Run a Single Readable Simulation Log
+From the project directory, run one seeded scenario and print its simulation log:
+
 ```bash
 python -m src.model.model B_jumphost 7
 ```
 
-### Draw Purdue-Zone Graphs & Run Full 500-Seed Batch Experiments
-```bash
-python -m src.twin.plot                 # matplotlib zone graphs -> experiments/results/graph_*.png
-python -m experiments.run               # 500 runs x configs x A/B/C -> results.json, metrics.csv, plots
-python -m experiments.run --merge       # re-merge & score expected_paths.json after filling it
+On Windows, you can use the virtual environment directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.model.model B_jumphost 7
 ```
 
-### Open or Rebuild the Interactive Dashboards
-- **Offline standalone SOC console (zero CDN dependencies):**
-  ```bash
-  python -m src.model.export app/dashboard.html
-  # Open app/dashboard.html in any browser
-  ```
-- **Streamlit SOC console (Plotly + live Mesa runs + embedded interactive map):**
-  ```bash
-  streamlit run app/streamlit_app.py
-  ```
+The scenario can be `A_secure`, `B_jumphost`, or `C_flat`; the final number is the random seed.
+
+### Run tests
+
+```bash
+python -m pytest -q
+```
+
+On Windows:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+### Run experiments and dashboards
+
+The full batch experiment runs 500 seeds per scenario, plus sensitivity and remediation experiments, and may take a while:
+
+```bash
+python -m experiments.run
+```
+
+Run only one scenario with `python -m experiments.run A_secure`. Other options:
+
+```bash
+python -m src.twin.plot                 # Draw the Purdue-zone graphs
+python -m src.model.export app/dashboard.html  # Rebuild the standalone HTML dashboard
+streamlit run app/streamlit_app.py      # Launch the interactive Streamlit dashboard
+```
+
+The Streamlit dashboard reads the checked-in batch results if present. On Windows, use the virtual environment's executables directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.twin.plot
+.\.venv\Scripts\python.exe -m src.model.export app/dashboard.html
+.\.venv\Scripts\streamlit.exe run app/streamlit_app.py
+```
 
 ---
 
