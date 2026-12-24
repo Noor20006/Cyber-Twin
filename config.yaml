@@ -18,3 +18,14 @@ defender:
   actions_per_day: 3
   ot_window_every: 168    # OT patching only in a weekly window
   ot_window_hours: 4
+unpatchable:
+  - CVE-2021-22681        # ICSA-21-056-03: mitigation only, no patch available
+  - CVE-2022-1161         # ICSA-22-090-05: mitigation only, no patch available
+experiments:
+  runs: 500               # full seeded runs per configuration
+  screen_runs: 150        # fast initial screening before verifying top fixes
+fix_cost:
+  firewall: 1             # relative effort score (OUR ASSUMPTION)
+  patch_it: 2
+  patch_ot: 5
+

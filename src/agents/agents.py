@@ -88,7 +88,8 @@ class DefenderAgent(mesa.Agent):
             dev = m.devices[d]
             ot = dev.asset.zone in ("OT Control", "Field")
             window = m.hour % c["ot_window_every"] < c["ot_window_hours"]
-            patch = not succeeded and cve.startswith("CVE-")
+            patch = (not succeeded and cve.startswith("CVE-")
+                     and cve not in m.cfg.get("unpatchable", []))
             if due > m.hour or self.used >= c["actions_per_day"] or (patch and ot and not window):
                 waiting.append((due, d, cve, succeeded))
             elif patch and cve not in dev.patched:

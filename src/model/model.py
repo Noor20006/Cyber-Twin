@@ -7,11 +7,11 @@ from src.agents.agents import AttackerAgent, DefenderAgent, DeviceAgent, UserAge
 CONFIG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
 
 class CyberTwin(mesa.Model):
-    def __init__(self, scenario="A_secure", seed=1, cfg=None):
+    def __init__(self, scenario="A_secure", seed=1, cfg=None, graph=None):
         super().__init__(rng=seed)
         self.cfg = copy.deepcopy(cfg or CONFIG)
         self.site = load_scenario(scenario) if isinstance(scenario, str) else scenario
-        self.graph = build_graph(self.site)
+        self.graph = graph if graph is not None else build_graph(self.site)
         self.devices = {i: DeviceAgent(self, a) for i, a in self.site["assets"].items()}
         self.users = mesa.agent.AgentSet(
             [UserAgent(self, i) for i, a in self.site["assets"].items() if a.user_role], random=self.random)

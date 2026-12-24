@@ -1,42 +1,99 @@
-# Agent-Based Cyber Digital Twin (IT/OT attack paths)
-Academic prototype on synthetic data. Simulation only.
+# Agent-Based Cyber Digital Twin for IT/OT Attack-Path Simulation
 
-## Setup
-    python -m venv .venv
-    .venv\Scripts\activate          (Windows)
-    source .venv/bin/activate       (macOS/Linux)
-    pip install -r requirements.txt
+Academic prototype inspired by Frenos (`frenos.io`) for university Agent-Based Modeling coursework.
+**Safety limit:** Pure probabilistic simulation on synthetic factory data. No network scanning, no packet sending, no exploit code, no real company data.
 
-## Phase 1
-    python -m src.ingest.download
-    python -m src.ingest.build_cves
-    python -m src.ingest.make_scenarios
-    python -m pytest -q
+---
 
-## Check your laptop
-    python --version   (need 3.12+, because Mesa 3.5 requires it)
-    git --version
+## Quick Start
 
-## Decisions to defend in the viva
-- Scenarios share devices, CVEs and passwords; only firewall rules differ, so segmentation is the one variable.
-- A has strict rules; B adds two forgotten jump-host rules; C has one "allow any" rule on top.
-- Exploitability is computed from the published CVSS vector. It is NOT a real success probability.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-## Simplifications
-- C keeps separate subnets and opens the firewall, rather than merging into one subnet.
-- Firewall object FW-01 is both the rule enforcer and an attackable VPN device.
-- user_role is an extra assets.csv column, used to pick phishing targets.
-- The IP network, hosts and passwords are invented.
+### Run Tests (24 passing)
+```bash
+python -m pytest -q
+```
 
-## Phases 2 and 3
-    python -m pytest -q
-    python -m src.model.model B_jumphost 7        # readable log of one run
-    python -m src.model.export app/dashboard.html # re-record the console replays
-Parameters are in config.yaml. Each hour: users, then attacker (one action), then defender.
+### Run a Single Readable Simulation Log
+```bash
+python -m src.model.model B_jumphost 7
+```
 
-Simplifications: any stolen account counts as the "user" privilege; the FortiOS credential leak
-also gives a foothold on FW-01 (stands for a VPN session); a compromised PLC via its EtherNet/IP
-port implies command access; path list is minimal paths up to 6 moves after phishing;
-ATT&CK tags only on OT hops (T0866, T0886).
-Not done yet: graph picture from Python, attack-path screen, "patched" state in the console.
-The console's manual Isolate button does not change a recorded run.
+### Draw Purdue-Zone Graphs & Run Full 500-Seed Batch Experiments
+```bash
+python -m src.twin.plot                 # matplotlib zone graphs -> experiments/results/graph_*.png
+python -m experiments.run               # 500 runs x configs x A/B/C -> results.json, metrics.csv, plots
+python -m experiments.run --merge       # re-merge & score expected_paths.json after filling it
+```
+
+### Open or Rebuild the Interactive Dashboards
+- **Offline standalone SOC console (zero CDN dependencies):**
+  ```bash
+  python -m src.model.export app/dashboard.html
+  # Open app/dashboard.html in any browser
+  ```
+- **Streamlit SOC console (Plotly + live Mesa runs + embedded interactive map):**
+  ```bash
+  streamlit run app/streamlit_app.py
+  ```
+
+---
+
+## Key Measured Results (500 Seeded Runs per Scenario)
+
+| Scenario | Minimal Paths | P(PLC) [95% Wilson CI] | Median Hours (hits) | RMST (336h cap) | Avg Devices Hit | Detection Rate |
+|---|---:|---:|---:|---:|---:|---:|
+| **A_secure** | 54 | **95.2%** [93.0–96.8%] | 70.0 h | 103.2 h | 6.30 | 59.4% |
+| **B_jumphost** | 126 | **95.2%** [93.0–96.8%] | 71.5 h | 102.8 h | 6.28 | 63.6% |
+| **C_flat** | 18 | **95.8%** [93.7–97.2%] | 64.0 h | 96.6 h | 2.59 | **36.6%** |
+
+### Headline Findings
+1. **Why A ≈ B:** `CVE-2018-13379` on `FW-01` (FortiOS SSL VPN) exposes `vpn_user`, bypassing A's segmentation and reaching `JUMP-01`. Patching `FW-01` alone drops A from **95.2% → 54.0%** and doubles median time (**70 → 138.5 h**).
+2. **Smallest verified safe cut-set in A (cost 6, preserves `F01`–`F09`):** Patch `FW-01` (`CVE-2018-13379`) + `WS-IT` (`CVE-2017-11882`) + `WS-OTE` (`CVE-2023-38831`) → **0 paths, 0.0% PLC compromise** [0.0–0.8%].
+3. **Why raw min-cut needs verification:** `nx.minimum_cut` suggests cutting `EWS-01->PLC-01` and `SCADA-01->PLC-01` in A, which would break required engineering flow `F05`.
+4. **Why random patching fails in `C_flat`:** Patching 4 IT servers (`FS-01`, `PRN-01`, `FW-01`, `WEB-01`) leaves `C_flat` stuck at **95.8%** because `R01: any -> any allow` exposes direct `WS -> PLC-01` paths.
+5. **Unpatchable OT CVEs respected:** `CVE-2021-22681` and `CVE-2022-1161` list mitigations only in CISA CSAF advisories, so neither the defender nor the remediation ranker offers them as patches.
+
+---
+
+## Project Layout
+
+```text
+config.yaml                  # All assumed parameters (sensitivity tested)
+data/
+  raw/                       # Downloaded NVD, KEV, ATT&CK ICS, CSAF snapshots + manifest.json
+  processed/                 # cves.csv, cve_port_map.csv
+  scenarios/
+    A_secure/ B_jumphost/ C_flat/
+    expected_paths.json      # Intentionally EMPTY template for team ground truth
+src/
+  ingest/                    # Pydantic schemas, downloader, scenario builder
+  twin/                      # firewall.py (cached CIDR), graph.py, plot.py
+  agents/                    # DeviceAgent, UserAgent, AttackerAgent, DefenderAgent (Mesa 3.5)
+  model/                     # model.py (CyberTwin), export.py (SOC console builder)
+  analysis/                  # metrics.py (Wilson CIs, RMST, precision/recall)
+  remediate/                 # fixes.py (safety check, min-cut, cut_set, best_combo)
+  llm/                       # explainer.py (optional grounded RAG/Ollama explainer)
+app/
+  dashboard_template.html    # Offline dark SOC console template (6 screens + detection race demo)
+  dashboard.html             # Exported self-contained SOC console
+  streamlit_app.py           # Streamlit + Plotly dashboard
+experiments/
+  run.py                     # 500-seed batch runner + dark SOC matplotlib plots
+  results/                   # results.json, metrics.csv, *.png
+docs/
+  ODD.md                     # Full ODD protocol documentation
+  cve_review.md              # Hand-verification CVE table with source URLs
+  demo_script.md             # 5-minute viva demo script
+  viva_qa.md                 # 15 likely viva questions with answers
+tests/                       # 24 unit tests (data, firewall, model, remediation, explainer)
+```
+
+---
+
+## Optional LLM Layer (Grounded, Offline-Safe)
+`src/llm/explainer.py` retrieves verified descriptions directly from local `data/raw/ics-attack.json` and `icsa-*.json` advisories. It never invents devices, edges, or CVEs, and the entire project works **100% without Ollama**. If Ollama is running locally (`qwen2.5:3b` for 8 GB RAM, `llama3.1:8b` for 16 GB RAM), `explain_with_ollama()` can optionally rephrase verified summaries in plain English.

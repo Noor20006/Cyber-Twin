@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Digital Twin · IT/OT SOC Console</title>
+<style>
+:root{
+  --bg:#0B1220;--panel:#131C2E;--panel2:#0E1626;--hover:#1A2740;
+  --border:#24324A;--border2:#314463;--text:#E6EDF7;--muted:#94A3B8;
+  --cyan:#22D3EE;--cyan-dim:rgba(34,211,238,.14);
+  --green:#22C55E;--green-dim:rgba(34,197,94,.14);
+  --amber:#F59E0B;--amber-dim:rgba(245,158,11,.15);
+  --red:#EF4444;--red-dim:rgba(239,68,68,.16);
+  --blue:#3B82F6;--blue-dim:rgba(59,130,246,.15);
+  --purple:#A855F7;--purple-dim:rgba(168,85,247,.16);
+  --grey:#64748B;--radius:10px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.45;min-height:100vh}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;font-size:12.5px;cursor:pointer;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:6px 11px;transition:all .15s}
+button:hover{border-color:var(--cyan);background:var(--hover)}
+button.primary{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan);font-weight:600}
+button.danger{background:var(--red-dim);border-color:var(--red);color:#FCA5A5}
+button.active{background:var(--cyan);border-color:var(--cyan);color:#06101B;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+select,input[type=range],input[type=text]{font-family:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:12.5px}
+input[type=range]{padding:0;accent-color:var(--cyan);border:none;background:transparent}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.b-cyan{background:var(--cyan-dim);color:var(--cyan);border-color:rgba(34,211,238,.35)}
+.b-green{background:var(--green-dim);color:#86EFAC;border-color:rgba(34,197,94,.35)}
+.b-amber{background:var(--amber-dim);color:#FCD34D;border-color:rgba(245,158,11,.35)}
+.b-red{background:var(--red-dim);color:#FCA5A5;border-color:rgba(239,68,68,.38)}
+.b-blue{background:var(--blue-dim);color:#93C5FD;border-color:rgba(59,130,246,.35)}
+.b-purple{background:var(--purple-dim);color:#D8B4FE;border-color:rgba(168,85,247,.38)}
+.b-grey{background:rgba(100,116,139,.18);color:#CBD5E1;border-color:rgba(100,116,139,.4)}
+
+/* Top Chrome */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,18,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(59,130,246,.15));border:1px solid var(--cyan);display:grid;place-items:center}
+.brand h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.2px}
+.brand small{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.scenario-pills{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px;border:1px solid var(--border)}
+.scenario-pills button{border:none;background:transparent;padding:5px 10px;border-radius:6px;font-size:12px;color:var(--muted)}
+.scenario-pills button.on{background:var(--panel);color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(34,211,238,.45);font-weight:600}
+.navtabs{display:flex;gap:4px;padding:0 18px;background:var(--panel2);border-bottom:1px solid var(--border);overflow-x:auto}
+.navtabs button{border:none;border-radius:0;background:transparent;padding:10px 14px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.navtabs button:hover{color:var(--text);background:rgba(255,255,255,.02)}
+.navtabs button.on{color:var(--cyan);border-bottom-color:var(--cyan);font-weight:600}
+
+/* Layout */
+main{max-width:1480px;margin:0 auto;padding:16px 18px 40px}
+.view{display:none}
+.view.on{display:block}
+.grid{display:grid;gap:14px}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-map{grid-template-columns:minmax(0,1fr) 330px}
+.g-sim{grid-template-columns:minmax(0,1fr) 380px}
+.g-paths{grid-template-columns:360px minmax(0,1fr)}
+@media(max-width:1100px){.g-4{grid-template-columns:repeat(2,1fr)}.g-map,.g-sim,.g-paths,.g-3,.g-2{grid-template-columns:1fr}}
+
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.card h2,.card h3{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card h3{font-size:13px;color:var(--text)}
+.muted{color:var(--muted);font-size:12px}
+.kpi{display:flex;flex-direction:column;gap:5px}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.kpi .val{font-size:28px;font-weight:700;font-family:var(--mono);line-height:1.1}
+.kpi .sub{font-size:11.5px;color:var(--muted)}
+.callout{border-left:3px solid var(--amber);background:linear-gradient(90deg,rgba(245,158,11,.10),rgba(19,28,46,.9));padding:12px 15px;border-radius:0 var(--radius) var(--radius) 0}
+.callout.cyan{border-left-color:var(--cyan);background:linear-gradient(90deg,rgba(34,211,238,.10),rgba(19,28,46,.9))}
+.callout.amber{border-left-color:var(--amber);background:linear-gradient(90deg,rgba(245,158,11,.10),rgba(19,28,46,.9))}
+.callout.green{border-left-color:var(--green);background:linear-gradient(90deg,rgba(34,197,94,.09),rgba(19,28,46,.9))}
+
+/* Map Canvas */
+.map-shell{background:#09101D;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:relative}
+.map-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border)}
+.map-toolbar .group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.toggle-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);padding:4px 8px;border-radius:6px;border:1px solid var(--border);cursor:pointer;user-select:none}
+.toggle-chip input{margin:0;accent-color:var(--cyan)}
+.svg-wrap{width:100%;height:560px;position:relative;cursor:grab;background:radial-gradient(circle at 25% 20%,rgba(34,211,238,.05),transparent 45%),radial-gradient(circle at 80% 75%,rgba(239,68,68,.05),transparent 40%),linear-gradient(rgba(36,50,74,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(36,50,74,.18) 1px,transparent 1px);background-size:100% 100%,100% 100%,28px 28px,28px 28px}
+.svg-wrap.compact{height:440px}
+.svg-wrap.mini{height:290px}
+.svg-wrap:active{cursor:grabbing}
+.svg-wrap svg{width:100%;height:100%;display:block}
+.map-legend{display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px;border-top:1px solid var(--border);background:var(--panel2);font-size:11.5px;color:var(--muted)}
+.leg-item{display:inline-flex;align-items:center;gap:5px}
+.leg-dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.hover-tip{position:fixed;pointer-events:none;z-index:99;background:rgba(11,18,32,.96);border:1px solid var(--cyan);border-radius:8px;padding:8px 10px;font-size:11.5px;max-width:250px;box-shadow:0 8px 26px rgba(0,0,0,.55);display:none}
+
+/* SVG Animations */
+@keyframes dashFlow{to{stroke-dashoffset:-28}}
+@keyframes radarPulse{0%{r:16;opacity:.95;stroke-width:3}100%{r:48;opacity:0;stroke-width:1}}
+@keyframes nodeBlink{0%,100%{opacity:1}50%{opacity:.55}}
+.edge-allowed{fill:none;stroke:#3B82F6;stroke-opacity:.32;stroke-width:1.25;transition:stroke-opacity .15s}
+.edge-allowed:hover{stroke:#22D3EE;stroke-opacity:1;stroke-width:2.5;cursor:pointer}
+.edge-blocked{fill:none;stroke:#64748B;stroke-opacity:.28;stroke-width:1.1;stroke-dasharray:4 4;cursor:pointer}
+.edge-cut{fill:none;stroke:#A855F7;stroke-opacity:.3;stroke-width:1.1;stroke-dasharray:2 4}
+.edge-dim{stroke-opacity:.07 !important}
+.edge-hot{fill:none;stroke:#22D3EE;stroke-opacity:.92;stroke-width:2.2}
+.edge-attack{fill:none;stroke:#EF4444;stroke-width:3.2;stroke-dasharray:8 6;animation:dashFlow .75s linear infinite}
+.edge-attack-alt{fill:none;stroke:#F59E0B;stroke-width:2.8;stroke-dasharray:8 6;animation:dashFlow .9s linear infinite}
+.edge-attack-blue{fill:none;stroke:#3B82F6;stroke-width:2.8;stroke-dasharray:8 6;animation:dashFlow .9s linear infinite}
+.radar-ring{fill:none;stroke:#F59E0B;animation:radarPulse 1.3s ease-out infinite;pointer-events:none}
+.radar-ring.blue{stroke:#3B82F6}
+.node-g{cursor:pointer}
+.node-g.dim{opacity:.22}
+.node-shape{stroke:#0B1220;stroke-width:1.8;transition:transform .15s}
+.node-g:hover .node-shape,.node-g.selected .node-shape{stroke:#22D3EE;stroke-width:2.8}
+
+/* Lists / Tables / Logs */
+.inspector{display:flex;flex-direction:column;gap:10px;max-height:660px;overflow-y:auto}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:4px 8px;font-size:12px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;word-break:break-word}
+.list-scroll{max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+.item-row{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;transition:all .14s}
+.item-row:hover{border-color:var(--border2);background:var(--hover)}
+.item-row.on{border-color:var(--cyan);background:rgba(34,211,238,.09)}
+.log-box{max-height:360px;overflow-y:auto;font-family:var(--mono);font-size:11.5px;display:flex;flex-direction:column;gap:3px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:8px}
+.log-row{padding:4px 7px;border-radius:5px;border-left:3px solid transparent;display:flex;gap:8px;align-items:baseline}
+.log-row.ok{background:rgba(239,68,68,.10);border-left-color:var(--red)}
+.log-row.fail{background:rgba(100,116,139,.10);border-left-color:var(--grey)}
+.log-row.alert{background:rgba(245,158,11,.13);border-left-color:var(--amber)}
+.log-row.def{background:rgba(59,130,246,.14);border-left-color:var(--blue)}
+.log-row.now{outline:1px solid var(--cyan)}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:var(--panel2);font-weight:600;position:sticky;top:0}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+.progress-track{height:8px;background:var(--panel2);border:1px solid var(--border);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.submode-bar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hop-line{position:relative;padding-left:26px;padding-bottom:12px;border-left:2px solid var(--border)}
+.hop-line:last-child{border-left-color:transparent;padding-bottom:0}
+.hop-dot{position:absolute;left:-10px;top:0;width:18px;height:18px;border-radius:50%;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.hop-dot.phish{background:var(--amber);color:#111}
+.hop-dot.login{background:var(--purple)}
+.hop-dot.plc{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.3)}
+.chart-svg{width:100%;height:auto;display:block}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mt{margin-top:14px}
+.mb{margin-bottom:10px}
+.fix-check{display:flex;align-items:flex-start;gap:10px}
+.fix-check input{margin-top:3px;width:16px;height:16px;accent-color:var(--cyan);cursor:pointer}
+.race-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2">
+        <path d="M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z"/>
+        <circle cx="12" cy="11" r="3"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Cyber Digital Twin · IT/OT Attack-Path Console</h1>
+      <small>Synthetic Factory Network · Purdue Model · Mesa 3.5 ABM · Offline Ready</small>
+    </div>
+  </div>
+  <div class="flex">
+    <span class="badge b-cyan" title="Zero network scanning; pure probabilistic simulation">🛡 SIMULATION ONLY</span>
+    <div class="scenario-pills" id="scenarioPills" role="tablist" aria-label="Network scenario"></div>
+  </div>
+</header>
+
+<nav class="navtabs" id="navTabs" role="tablist" aria-label="Dashboard screens">
+  <button class="on" data-tab="overview">Overview</button>
+  <button data-tab="map">Network Map</button>
+  <button data-tab="sim">Simulation &amp; Detection</button>
+  <button data-tab="paths">Attack Paths</button>
+  <button data-tab="fixes">Fixes &amp; Min-Cut</button>
+  <button data-tab="experiments">Experiments</button>
+</nav>
+
+<main>
+  <!-- 1. OVERVIEW -->
+  <section id="view-overview" class="view on"></section>
+
+  <!-- 2. NETWORK MAP -->
+  <section id="view-map" class="view"></section>
+
+  <!-- 3. SIMULATION & DETECTION VISUALIZER -->
+  <section id="view-sim" class="view"></section>
+
+  <!-- 4. ATTACK PATHS -->
+  <section id="view-paths" class="view"></section>
+
+  <!-- 5. FIXES -->
+  <section id="view-fixes" class="view"></section>
+
+  <!-- 6. EXPERIMENTS -->
+  <section id="view-experiments" class="view"></section>
+</main>
+
+<div id="hoverTip" class="hover-tip"></div>
+
+<script>
+/*__DATA_PLACEHOLDER__*/
+</script>
+<script>
+(() => {
+  const DATA = window.CYBER_TWIN_DATA;
+  const ZONES = ["Enterprise", "DMZ", "OT Control", "Field"];
+  const SC_LABELS = {
+    A_secure: "A · Secure Segmentation",
+    B_jumphost: "B · Jump-Host Mistake",
+    C_flat: "C · Flat Network",
+  };
+  const SC_SHORT = { A_secure: "A · Secure", B_jumphost: "B · Jump host", C_flat: "C · Flat" };
+  const SC_COLOR = { A_secure: "#22C55E", B_jumphost: "#F59E0B", C_flat: "#EF4444" };
+  const PATH_COLORS = ["#EF4444", "#F59E0B", "#3B82F6"];
+
+  const state = {
+    sc: "A_secure",
+    tab: "overview",
+    // Network map
+    selNode: "PLC-01",
+    selEdge: null,
+    isoNodes: new Set(),
+    showAllowed: true,
+    showBlocked: true,
+    showLabels: true,
+    showDetectZones: true,
+    customPos: {},
+    mapView: { x: 0, y: 0, w: 1080, h: 580 },
+    // Simulation
+    simMode: "demo", // "replay" | "demo"
+    runIdx: 0,
+    eventIdx: 0,
+    playing: false,
+    speed: 1,
+    timer: null,
+    // Path Detection Demo
+    demoPaths: [0, 1, 2],
+    demoStep: 0,
+    demoPlaying: false,
+    demoTimer: null,
+    demoDetScale: 1.0,
+    demoDelay: 8,
+    demoStealth: 0.5,
+    // Attack paths view
+    pathIdx: 0,
+    pathFilter: "all",
+    pathSearch: "",
+    // Fixes view
+    appliedFixes: new Set(),
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const pct = (v, d=1) => (v == null ? "—" : (v * 100).toFixed(d) + "%");
+  const scData = () => DATA.scenarios[state.sc];
+  const nodeMap = (sc=state.sc) => Object.fromEntries(DATA.scenarios[sc].nodes.map(n => [n.device_id, n]));
+
+  function riskBadge(p) {
+    if (p >= 0.8) return { label: "CRITICAL", cls: "b-red", color: "#EF4444" };
+    if (p >= 0.5) return { label: "HIGH", cls: "b-amber", color: "#F59E0B" };
+    if (p >= 0.2) return { label: "ELEVATED", cls: "b-blue", color: "#3B82F6" };
+    return { label: "LOW", cls: "b-green", color: "#22C55E" };
+  }
+
+  function defaultPositions(nodes, width=1080, height=580) {
+    const pos = {};
+    ZONES.forEach((z, col) => {
+      const list = nodes.filter(n => n.zone === z);
+      const cx = 135 + col * ((width - 270) / 3);
+      list.forEach((n, i) => {
+        const usable = height - 110;
+        const y = 78 + (i + 0.5) * (usable / Math.max(list.length, 1));
+        pos[n.device_id] = [cx, y];
+      });
+    });
+    return pos;
+  }
+
+  function getPos(nodes, scKey=state.sc, allowCustom=true) {
+    const base = defaultPositions(nodes);
+    if (!allowCustom) return base;
+    const overrides = state.customPos[scKey] || {};
+    for (const [k, v] of Object.entries(overrides)) base[k] = v;
+    return base;
+  }
+
+  function deviceGlyph(type) {
+    // Distinct silhouettes so users never rely on color alone
+    switch (type) {
+      case "workstation": return `<circle class="node-shape" r="14"/><rect x="-6" y="-5" width="12" height="8" rx="1.2" fill="none" stroke="#0B1220" stroke-width="1.6"/>`;
+      case "server": return `<rect class="node-shape" x="-13" y="-13" width="26" height="26" rx="4"/><line x1="-8" y1="-5" x2="8" y2="-5" stroke="#0B1220" stroke-width="1.8"/><line x1="-8" y1="1" x2="8" y2="1" stroke="#0B1220" stroke-width="1.8"/><line x1="-8" y1="7" x2="3" y2="7" stroke="#0B1220" stroke-width="1.8"/>`;
+      case "firewall": return `<path class="node-shape" d="M0-17L17 0 0 17-17 0Z"/><path d="M0-7L6-4v5c0 3.5-2.5 6.4-6 7.5-3.5-1.1-6-4-6-7.5v-5z" fill="none" stroke="#0B1220" stroke-width="1.6"/>`;
+      case "hmi": return `<path class="node-shape" d="M0-16L17 13H-17Z"/><circle cx="0" cy="4" r="3.5" fill="none" stroke="#0B1220" stroke-width="1.6"/>`;
+      case "plc": return `<path class="node-shape" d="M-9-15H9L17 0 9 15H-9L-17 0Z"/><path d="M-7-4h14M-7 4h14M-3-4v8M3-4v8" stroke="#0B1220" stroke-width="1.5"/>`;
+      default: return `<circle class="node-shape" r="13"/>`;
+    }
+  }
+
+  function hoverShow(ev, html) {
+    const t = $("hoverTip");
+    t.innerHTML = html;
+    t.style.display = "block";
+    const x = Math.min(ev.clientX + 14, window.innerWidth - 265);
+    const y = Math.min(ev.clientY + 14, window.innerHeight - 140);
+    t.style.left = x + "px";
+    t.style.top = y + "px";
+  }
+  function hoverHide() { $("hoverTip").style.display = "none"; }
+
+  function renderTopBar() {
+    $("scenarioPills").innerHTML = Object.keys(SC_LABELS).map(k =>
+      `<button class="${state.sc===k?'on':''}" data-sc="${k}">${SC_SHORT[k]}</button>`
+    ).join("");
+    $("scenarioPills").querySelectorAll("button").forEach(btn => {
+      btn.onclick = () => {
+        stopReplay(); stopDemo();
+        state.sc = btn.dataset.sc;
+        state.runIdx = 0; state.eventIdx = 0;
+        state.pathIdx = 0; state.demoStep = 0;
+        state.demoPaths = pickDiverseDemoPaths(scData().paths);
+        state.appliedFixes.clear();
+        state.isoNodes.clear();
+        state.selEdge = null;
+        renderAll();
+      };
+    });
+    $("navTabs").querySelectorAll("button").forEach(btn => {
+      btn.classList.toggle("on", btn.dataset.tab === state.tab);
+      btn.onclick = () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+        $("view-" + state.tab).classList.add("on");
+        renderTopBar();
+        renderCurrentTab();
+      };
+    });
+  }
+
+  function pickDiverseDemoPaths(paths) {
+    if (!paths || !paths.length) return [];
+    const chosen = [];
+    const seenTag = new Set();
+    for (let i = 0; i < paths.length && chosen.length < 3; i++) {
+      if (!seenTag.has(paths[i].tag)) { chosen.push(i); seenTag.add(paths[i].tag); }
+    }
+    for (let i = 0; i < paths.length && chosen.length < 3; i++) {
+      if (!chosen.includes(i)) chosen.push(i);
+    }
+    return chosen;
+  }
+
+  function buildNetworkSvg(opts) {
+    const {
+      scKey = state.sc, nodes, edges, blocked = [],
+      viewBox = "0 0 1080 580",
+      highlightEdges = [], // [{src,dst,cls,label,step}]
+      nodeStates = {},     // {id: "compromised"|"isolated"|"patched"|"healthy"}
+      radarNodes = {},     // {id: "amber"|"blue"}
+      selectedNode = null,
+      isoSet = new Set(),
+      showAllowed = true,
+      showBlocked = false,
+      showLabels = true,
+      showDetectZones = true,
+      allowCustom = true,
+      idPrefix = "m",
+      cutEdges = new Set(),
+      movingTokens = [],   // [{x,y,color,label}]
+      detScale = 1.0,
+      stealth = DATA.config.attacker.stealth,
+    } = opts;
+
+    const pos = getPos(nodes, scKey, allowCustom);
+    const detCfg = DATA.config.defender.detect;
+    const zoneFill = ["#101B2E", "#121E35", "#181932", "#201726"];
+    let svg = `<svg viewBox="${viewBox}" data-svg="${idPrefix}" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<defs>
+      <marker id="arrRed-${idPrefix}" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0,8 3.5,0 7" fill="#EF4444"/></marker>
+      <marker id="arrAmb-${idPrefix}" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0,8 3.5,0 7" fill="#F59E0B"/></marker>
+      <marker id="arrBlu-${idPrefix}" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto"><polygon points="0 0,8 3.5,0 7" fill="#3B82F6"/></marker>
+      <marker id="arrGry-${idPrefix}" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="#64748B" opacity=".5"/></marker>
+    </defs>`;
+
+    // Purdue zone swimlanes
+    ZONES.forEach((z, col) => {
+      const x = 18 + col * 265;
+      const pEff = Math.min(1, detCfg[z] * detScale * (1 - stealth / 2));
+      svg += `<rect x="${x}" y="12" width="234" height="556" rx="12" fill="${zoneFill[col]}" stroke="#24324A" stroke-width="1.2"/>`;
+      svg += `<text x="${x + 117}" y="34" fill="#22D3EE" font-size="11.5" font-weight="700" letter-spacing="1.2" text-anchor="middle">${z.toUpperCase()}</text>`;
+      if (showDetectZones) {
+        svg += `<rect x="${x + 56}" y="42" width="122" height="17" rx="8" fill="rgba(245,158,11,.10)" stroke="rgba(245,158,11,.3)"/>`;
+        svg += `<text x="${x + 117}" y="54" fill="#FCD34D" font-size="9.5" text-anchor="middle" font-family="monospace">Detect ${pct(pEff,1)}/act</text>`;
+      }
+    });
+
+    const hotSet = new Set();
+    if (selectedNode) {
+      hotSet.add(selectedNode);
+      for (const e of edges) {
+        if (!e.same_subnet && e.src === selectedNode && !isoSet.has(e.src) && !isoSet.has(e.dst)) hotSet.add(e.dst);
+      }
+    }
+
+    // Blocked edges (dashed grey)
+    if (showBlocked) {
+      blocked.forEach((e, i) => {
+        if (!pos[e.src] || !pos[e.dst]) return;
+        const [x1, y1] = pos[e.src], [x2, y2] = pos[e.dst];
+        const mx = (x1 + x2) / 2;
+        const dim = selectedNode && e.src !== selectedNode && e.dst !== selectedNode;
+        svg += `<path class="edge-blocked ${dim?'edge-dim':''}" data-edge-type="blocked" data-edge-idx="${i}" marker-end="url(#arrGry-${idPrefix})" d="M${x1} ${y1}C${mx} ${y1-18} ${mx} ${y2+18} ${x2} ${y2}"/>`;
+      });
+    }
+
+    // Allowed cross-subnet edges
+    if (showAllowed) {
+      edges.forEach((e, i) => {
+        if (e.same_subnet || !pos[e.src] || !pos[e.dst]) return;
+        const [x1, y1] = pos[e.src], [x2, y2] = pos[e.dst];
+        const mx = (x1 + x2) / 2;
+        const isCut = isoSet.has(e.src) || isoSet.has(e.dst) || cutEdges.has(`${e.src}->${e.dst}`);
+        const isHot = selectedNode && e.src === selectedNode && !isCut;
+        const dim = selectedNode && !isHot && e.dst !== selectedNode;
+        const cls = isCut ? "edge-cut" : isHot ? "edge-hot" : "edge-allowed";
+        svg += `<path class="${cls} ${dim && !isCut?'edge-dim':''}" data-edge-type="allowed" data-edge-idx="${i}" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}"/>`;
+      });
+    }
+
+    // Highlighted attack path edges
+    highlightEdges.forEach(h => {
+      if (!pos[h.dst]) return;
+      const [x2, y2] = pos[h.dst];
+      const [x1, y1] = h.src === "internet" || !pos[h.src] ? [14, y2] : pos[h.src];
+      const dx = x2 - x1, dy = y2 - y1;
+      const curveOffset = h.offset || 0;
+      const cx1 = x1 + dx * 0.45, cy1 = y1 + curveOffset;
+      const cx2 = x2 - dx * 0.45, cy2 = y2 + curveOffset;
+      const marker = h.cls === "edge-attack-alt" ? `arrAmb-${idPrefix}` : h.cls === "edge-attack-blue" ? `arrBlu-${idPrefix}` : `arrRed-${idPrefix}`;
+      svg += `<path class="${h.cls || 'edge-attack'}" marker-end="url(#arr${marker.slice(3)})" d="M${x1} ${y1}C${cx1} ${cy1} ${cx2} ${cy2} ${x2} ${y2}"/>`;
+      if (h.step != null) {
+        const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 + curveOffset * 0.55;
+        svg += `<g pointer-events="none"><circle cx="${lx}" cy="${ly}" r="9" fill="#0B1220" stroke="#EF4444" stroke-width="1.6"/><text x="${lx}" y="${ly+3.5}" text-anchor="middle" fill="#E6EDF7" font-size="9.5" font-weight="700">${h.step}</text></g>`;
+      }
+    });
+
+    // Radar detection pulses
+    for (const [id, col] of Object.entries(radarNodes)) {
+      if (!pos[id]) continue;
+      const [x, y] = pos[id];
+      svg += `<circle class="radar-ring ${col==='blue'?'blue':''}" cx="${x}" cy="${y}" r="18"/>`;
+      svg += `<circle class="radar-ring ${col==='blue'?'blue':''}" cx="${x}" cy="${y}" r="18" style="animation-delay:.55s"/>`;
+    }
+
+    // Moving demo tokens
+    movingTokens.forEach(tok => {
+      svg += `<g pointer-events="none"><circle cx="${tok.x}" cy="${tok.y}" r="9" fill="${tok.color}" stroke="#E6EDF7" stroke-width="2"/><text x="${tok.x}" y="${tok.y+3.5}" text-anchor="middle" fill="#0B1220" font-size="9" font-weight="800">${esc(tok.label)}</text></g>`;
+    });
+
+    // Device nodes
+    for (const n of nodes) {
+      const id = n.device_id;
+      const [x, y] = pos[id];
+      const st = isoSet.has(id) ? "isolated" : (nodeStates[id] || (n.installed_cves.length ? "vuln" : "healthy"));
+      const fill = st === "isolated" ? "#A855F7"
+                 : st === "compromised" ? "#EF4444"
+                 : st === "patched" ? "#3B82F6"
+                 : st === "vuln" ? "#F59E0B"
+                 : "#22C55E";
+      const dim = selectedNode && !hotSet.has(id) && !highlightEdges.some(h => h.src === id || h.dst === id);
+      const glyphTag = st === "isolated" ? "⊘" : st === "compromised" ? "✖" : st === "patched" ? "✔" : "";
+      svg += `<g class="node-g ${id===selectedNode?'selected':''} ${dim?'dim':''}" data-node="${id}" transform="translate(${x},${y})" fill="${fill}">`;
+      if (n.is_crown_jewel) {
+        svg += `<circle r="22" fill="none" stroke="#EF4444" stroke-width="1.3" stroke-dasharray="3 3" opacity=".7"/>`;
+      }
+      svg += deviceGlyph(n.device_type);
+      if (n.is_crown_jewel) {
+        svg += `<text x="0" y="-21" text-anchor="middle" font-size="14" fill="#FCD34D">♛</text>`;
+      }
+      if (showLabels) {
+        svg += `<text x="20" y="4" fill="#E6EDF7" font-size="11.5" font-weight="${n.is_crown_jewel?700:500}" stroke="#0B1220" stroke-width="3" paint-order="stroke">${esc(id)}${glyphTag?' '+glyphTag:''}</text>`;
+      }
+      svg += `</g>`;
+    }
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  function wireNodeHoverAndDrag(container, nodes, edges, blocked, onSelectNode, onSelectEdge, draggable=false) {
+    const svg = container.querySelector("svg");
+    if (!svg) return;
+    const nMap = Object.fromEntries(nodes.map(n => [n.device_id, n]));
+
+    svg.querySelectorAll("[data-node]").forEach(g => {
+      const id = g.dataset.node;
+      const n = nMap[id];
+      g.onmouseenter = (ev) => {
+        hoverShow(ev, `<b>${esc(id)} · ${esc(n.hostname)}</b><br><span style="color:#94A3B8">${esc(n.zone)} · ${esc(n.ip)}</span><br>Type: ${esc(n.device_type.toUpperCase())} · Crit ${n.criticality}/5<br>CVEs: ${n.installed_cves.length ? esc(n.installed_cves.join(", ")) : "none"}`);
+      };
+      g.onmousemove = (ev) => hoverShow(ev, $("hoverTip").innerHTML);
+      g.onmouseleave = hoverHide;
+      let dragged = false;
+      if (draggable) {
+        g.onmousedown = (ev) => {
+          ev.stopPropagation();
+          const pt0 = svg.createSVGPoint();
+          const ctm = svg.getScreenCTM().inverse();
+          const getSvgPt = (e) => { pt0.x = e.clientX; pt0.y = e.clientY; return pt0.matrixTransform(ctm); };
+          const start = getSvgPt(ev);
+          const pos = getPos(nodes, state.sc, true)[id];
+          const move = (e) => {
+            const p = getSvgPt(e);
+            if (Math.hypot(p.x - start.x, p.y - start.y) > 4) dragged = true;
+            if (!dragged) return;
+            state.customPos[state.sc] = state.customPos[state.sc] || {};
+            state.customPos[state.sc][id] = [pos[0] + p.x - start.x, pos[1] + p.y - start.y];
+            g.setAttribute("transform", `translate(${state.customPos[state.sc][id][0]},${state.customPos[state.sc][id][1]})`);
+          };
+          const up = () => {
+            window.removeEventListener("mousemove", move);
+            window.removeEventListener("mouseup", up);
+            if (dragged) renderMap();
+            else if (onSelectNode) onSelectNode(id);
+          };
+          window.addEventListener("mousemove", move);
+          window.addEventListener("mouseup", up);
+        };
+      } else {
+        g.onclick = () => onSelectNode && onSelectNode(id);
+      }
+    });
+
+    svg.querySelectorAll("[data-edge-type]").forEach(p => {
+      const type = p.dataset.edgeType;
+      const idx = +p.dataset.edgeIdx;
+      const e = type === "allowed" ? edges[idx] : blocked[idx];
+      if (!e) return;
+      p.onmouseenter = (ev) => {
+        const detail = type === "allowed"
+          ? Object.entries(e.services).map(([s,r]) => `${s} (${r})`).join(", ")
+          : `${e.service} blocked by ${e.rule}`;
+        hoverShow(ev, `<b>${esc(e.src)} → ${esc(e.dst)}</b><br><span style="color:${type==='allowed'?'#86EFAC':'#CBD5E1'}">${type.toUpperCase()}</span><br>${esc(detail)}`);
+      };
+      p.onmouseleave = hoverHide;
+      p.onclick = () => onSelectEdge && onSelectEdge({ type, ...e });
+    });
+  }
+
+  /* ======================== 1. OVERVIEW ======================== */
+  function renderOverview() {
+    const s = scData();
+    const b = s.exp_summary || { p_plc: 0, p_lo: 0, p_hi: 0, median_h: null, mean_h: null, devices: 0, detection_rate: 0, removed: 0, runs: 0 };
+    const rb = riskBadge(b.p_plc);
+    const comps = Object.keys(SC_LABELS).map(k => ({ k, ...DATA.scenarios[k].exp_summary, paths: DATA.scenarios[k].total_paths }));
+
+    const stratRows = Object.entries(s.strategies || {}).map(([st, v]) =>
+      `<tr><td><b>${esc(st.toUpperCase())}</b></td><td class="num">${pct(v.p_plc)}</td><td class="num">${pct(v.p_lo)} – ${pct(v.p_hi)}</td><td class="num">${v.median_h ?? "—"} h</td><td class="num">${pct(v.detection_rate)}</td></tr>`
+    ).join("");
+
+    $("view-overview").innerHTML = `
+      <div class="grid g-4">
+        <div class="card kpi">
+          <div class="label">PLC Compromise Prob. <span class="badge ${rb.cls}">${rb.label}</span></div>
+          <div class="val" style="color:${rb.color}">${pct(b.p_plc)}</div>
+          <div class="sub">95% Wilson CI: <span class="num">${pct(b.p_lo)} – ${pct(b.p_hi)}</span> (${b.runs} runs)</div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Median Time to PLC <span class="badge b-cyan">HOURS</span></div>
+          <div class="val">${b.median_h != null ? b.median_h.toFixed(0) + " h" : "—"}</div>
+          <div class="sub">Mean (hits): <span class="num">${b.mean_h ?? "—"} h</span> · RMST (336h): <span class="num">${b.restricted_mean_h ?? "—"} h</span></div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Avg Devices Compromised <span class="badge b-amber">BLAST RADIUS</span></div>
+          <div class="val">${b.devices.toFixed(1)}</div>
+          <div class="sub">Out of ${s.nodes.length} devices · ${s.total_paths} deterministic paths</div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Detection / Removal Rate <span class="badge b-blue">DEFENDER</span></div>
+          <div class="val" style="color:#93C5FD">${pct(b.detection_rate,0)}</div>
+          <div class="sub">Attacker removed before PLC: <span class="num">${pct(b.removed)}</span></div>
+        </div>
+      </div>
+
+      <div class="callout mt">
+        <b>Key Research Finding — Why Scenario A ≈ Scenario B:</b>
+        In <span class="num">500</span> seeded runs, strict segmentation (<b>A</b>) and jump-host misconfiguration (<b>B</b>) produce nearly identical PLC compromise probability.
+        The root cause is <b>CVE-2018-13379</b> on <span class="num">FW-01</span> (FortiOS SSL VPN), which leaks the <span class="num">vpn_user</span> credential granting RDP access straight to <span class="num">JUMP-01</span> — bypassing A's firewall separation!
+        Removing that single VPN path cuts A's risk dramatically (verify this live in the <b>Fixes &amp; Min-Cut</b> tab).
+      </div>
+
+      <div class="grid g-2 mt">
+        <div class="card">
+          <h2>Scenario Comparison (95% Confidence Interval)</h2>
+          <p class="muted mb">All scenarios share identical 28 devices, CVEs, and credentials. Only firewall rules differ.</p>
+          ${comps.map(c => {
+            const col = SC_COLOR[c.k];
+            return `<div style="margin-bottom:13px">
+              <div class="between" style="font-size:12.5px;margin-bottom:4px">
+                <span><b style="color:${col}">■</b> ${SC_LABELS[c.k]} <span class="muted">(${c.paths} paths)</span></span>
+                <span class="num"><b>${pct(c.p_plc)}</b> <span class="muted">[${pct(c.p_lo)}–${pct(c.p_hi)}]</span></span>
+              </div>
+              <div class="progress-track" style="position:relative;height:14px">
+                <div class="progress-fill" style="width:${c.p_plc*100}%;background:${col};opacity:.85"></div>
+                <div style="position:absolute;top:2px;bottom:2px;left:${c.p_lo*100}%;width:${Math.max(0.6,(c.p_hi-c.p_lo)*100)}%;border-left:2px solid #fff;border-right:2px solid #fff"></div>
+              </div>
+            </div>`;
+          }).join("")}
+          <div class="flex mt">
+            <button class="primary" id="goDemo">▶ Watch Path &amp; Detection Demo</button>
+            <button id="goPaths">Explore ${s.total_paths} Attack Paths</button>
+            <button id="goFixes">Compare Verified Fixes</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Attacker Strategy Comparison (${SC_SHORT[state.sc]})</h2>
+          <p class="muted mb">Utility-driven attacker vs greedy vs random baseline (500 seeded runs each).</p>
+          <table>
+            <thead><tr><th>Strategy</th><th>P(PLC)</th><th>95% CI</th><th>Median</th><th>Detected</th></tr></thead>
+            <tbody>${stratRows}</tbody>
+          </table>
+          <div class="callout cyan mt" style="font-size:12px">
+            <b>Viva Note:</b> All probabilities use <span class="num">skill × exploitability / 3.9</span>. This is our explicit <i>assumption</i> (stored in <span class="num">config.yaml</span>), not a real-world exploit probability.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-3 mt">
+        <div class="card">
+          <h3>RQ1 · Likelihood &amp; Speed</h3>
+          <p class="muted">Measures P(PLC compromise within 336 simulated hours), conditional median/mean hours, and restricted mean survival time (RMST) for censored runs.</p>
+        </div>
+        <div class="card">
+          <h3>RQ2 · Controls &amp; Sensitivity</h3>
+          <p class="muted">Tests how zone detection rate, response delay, phishing training, attacker skill, and pre-run patch budget shift outcomes across A, B, and C.</p>
+        </div>
+        <div class="card">
+          <h3>RQ3 · Minimal Safe Fixes</h3>
+          <p class="muted">Uses weighted min-cut as a first hint, filters out any fix breaking <span class="num">required_flows.csv</span>, skips unpatchable PLC CVEs, and verifies via full twin rebuild + 500 runs.</p>
+        </div>
+      </div>
+    `;
+    $("goDemo").onclick = () => { state.tab = "sim"; state.simMode = "demo"; renderTopBar(); switchTab(); };
+    $("goPaths").onclick = () => { state.tab = "paths"; renderTopBar(); switchTab(); };
+    $("goFixes").onclick = () => { state.tab = "fixes"; renderTopBar(); switchTab(); };
+  }
+
+  function switchTab() {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+    $("view-" + state.tab).classList.add("on");
+    renderCurrentTab();
+  }
+
+  /* ======================== 2. NETWORK MAP ======================== */
+  function renderMap() {
+    const s = scData();
+    const nMap = nodeMap();
+    const activeEdges = s.edges.filter(e => !e.same_subnet && !state.isoNodes.has(e.src) && !state.isoNodes.has(e.dst));
+    const sel = nMap[state.selNode];
+
+    let inspHtml = "";
+    if (state.selEdge) {
+      const e = state.selEdge;
+      const reqMatch = s.flows.filter(f => f.source === e.src && f.destination === e.dst);
+      inspHtml = `
+        <div class="between"><h3>Link Inspector</h3><button id="clrEdge" style="padding:3px 7px">✕</button></div>
+        <p><b class="num">${esc(e.src)} → ${esc(e.dst)}</b> <span class="badge ${e.type==='allowed'?'b-blue':'b-grey'}">${e.type.toUpperCase()}</span></p>
+        <dl class="kv">
+          ${e.type === "allowed"
+            ? `<dt>Allowed svc</dt><dd class="num">${Object.entries(e.services).map(([sv,rl])=>`${esc(sv)} <span class="badge b-cyan">${esc(rl)}</span>`).join("<br>")}</dd>`
+            : `<dt>Service</dt><dd class="num">${esc(e.service)}</dd><dt>Reason</dt><dd><span class="badge b-grey">${esc(e.rule)}</span></dd>`}
+          <dt>Required flow</dt><dd>${reqMatch.length ? reqMatch.map(f=>`<span class="badge b-green">${esc(f.flow_id)}</span> ${esc(f.reason)}`).join("<br>") : "<span class='muted'>Not listed in required_flows.csv</span>"}</dd>
+        </dl>
+      `;
+    } else if (sel) {
+      const outLinks = activeEdges.filter(e => e.src === sel.device_id);
+      const inLinks = activeEdges.filter(e => e.dst === sel.device_id);
+      const credsHere = s.credentials.filter(c => c.known_on_device === sel.device_id);
+      const unpatch = new Set(DATA.config.unpatchable || []);
+      const isIso = state.isoNodes.has(sel.device_id);
+      inspHtml = `
+        <div class="between">
+          <h3>${sel.is_crown_jewel ? "♛ " : ""}${esc(sel.device_id)}</h3>
+          <span class="badge ${isIso?'b-purple':sel.installed_cves.length?'b-amber':'b-green'}">${isIso?'⊘ ISOLATED':sel.installed_cves.length?'! VULNERABLE':'● HEALTHY'}</span>
+        </div>
+        <div class="muted">${esc(sel.hostname)} · ${esc(sel.os)}</div>
+        <dl class="kv">
+          <dt>Zone</dt><dd>${esc(sel.zone)}</dd>
+          <dt>IP / Subnet</dt><dd class="num">${esc(sel.ip)} (${esc(sel.subnet)})</dd>
+          <dt>Type / Crit.</dt><dd>${esc(sel.device_type.toUpperCase())} · ${"★".repeat(sel.criticality)}${"☆".repeat(5-sel.criticality)}</dd>
+          <dt>Services</dt><dd class="num">${sel.services.length ? esc(sel.services.join(", ")) : "none"}</dd>
+          <dt>User role</dt><dd>${sel.user_role || "—"}</dd>
+        </dl>
+        <div>
+          <b style="font-size:12px">Installed CVEs (${sel.installed_cves.length})</b>
+          ${sel.installed_cves.length ? sel.installed_cves.map(c => {
+            const meta = DATA.cves[c];
+            return `<div style="margin-top:6px;padding:7px 9px;background:var(--panel2);border:1px solid var(--border);border-radius:7px;font-size:11.5px">
+              <div class="between">
+                <a href="https://nvd.nist.gov/vuln/detail/${esc(c)}" target="_blank" rel="noopener"><b>${esc(c)} ↗</b></a>
+                ${unpatch.has(c) ? `<span class="badge b-red">NO PATCH</span>` : `<span class="badge b-amber">PATCHABLE</span>`}
+              </div>
+              ${meta ? `<div class="muted" style="margin-top:2px">PR: ${esc(meta.privileges_required)} · UI: ${esc(meta.user_interaction)} · Exploitability: <span class="num">${meta.exploitability_score}/3.9</span> (${esc(meta.score_source)})</div>` : ""}
+            </div>`;
+          }).join("") : `<div class="muted" style="margin-top:4px">No CVEs listed.</div>`}
+        </div>
+        ${credsHere.length ? `<div><b style="font-size:12px">Credentials exposed on host</b><div style="margin-top:4px">${credsHere.map(c=>`<div class="muted"><span class="badge b-purple">${esc(c.account)}</span> → ${esc(c.can_log_into)} (${esc(c.service)})</div>`).join("")}</div></div>` : ""}
+        <div>
+          <b style="font-size:12px">Outgoing cross-subnet (${outLinks.length})</b>
+          <div style="max-height:110px;overflow-y:auto;margin-top:4px;font-size:11.5px">
+            ${outLinks.length ? outLinks.map(e => `<div>→ <b>${esc(e.dst)}</b> <span class="muted num">${Object.entries(e.services).map(([sv,r])=>`${sv} (${r})`).join(", ")}</span></div>`).join("") : "<span class='muted'>None</span>"}
+          </div>
+        </div>
+        <div>
+          <b style="font-size:12px">Incoming cross-subnet (${inLinks.length})</b>
+          <div class="muted" style="font-size:11.5px">${inLinks.length ? inLinks.map(e => esc(e.src)).join(", ") : "None"}</div>
+        </div>
+        <button id="toggleIso" class="${isIso?'primary':'danger'}">${isIso ? "↺ Reconnect device" : "⊘ Isolate device (what-if)"}</button>
+      `;
+    }
+
+    $("view-map").innerHTML = `
+      <div class="grid g-map">
+        <div class="map-shell">
+          <div class="map-toolbar">
+            <div class="group">
+              <label class="toggle-chip"><input type="checkbox" id="chkAllow" ${state.showAllowed?'checked':''}> Allowed</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkBlock" ${state.showBlocked?'checked':''}> Blocked (sample)</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkLbl" ${state.showLabels?'checked':''}> Labels</label>
+              <label class="toggle-chip"><input type="checkbox" id="chkDet" ${state.showDetectZones?'checked':''}> Detection rates</label>
+            </div>
+            <div class="group">
+              <button id="zIn" title="Zoom in">＋</button>
+              <button id="zOut" title="Zoom out">－</button>
+              <button id="zReset" title="Reset view & positions">↺ Reset</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="mainMapWrap">
+            ${buildNetworkSvg({
+              nodes: s.nodes, edges: s.edges, blocked: s.blocked,
+              viewBox: `${state.mapView.x} ${state.mapView.y} ${state.mapView.w} ${state.mapView.h}`,
+              selectedNode: state.selNode, isoSet: state.isoNodes,
+              showAllowed: state.showAllowed, showBlocked: state.showBlocked,
+              showLabels: state.showLabels, showDetectZones: state.showDetectZones,
+              idPrefix: "main",
+            })}
+          </div>
+          <div class="map-legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#22C55E"></span>● Healthy</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#F59E0B"></span>! Unpatched CVE</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#EF4444"></span>✖ Compromised</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#A855F7"></span>⊘ Isolated</span>
+            <span class="leg-item"><span style="color:#3B82F6">━━</span> Allowed link</span>
+            <span class="leg-item"><span style="color:#64748B">┄┄</span> Blocked (default deny)</span>
+            <span class="leg-item">● PC · ■ Server · ◆ Firewall · ▲ HMI · ⬡ PLC · ♛ Crown Jewel</span>
+            <span class="muted" style="margin-left:auto">Tip: drag nodes or pan background · wheel to zoom</span>
+          </div>
+        </div>
+        <aside class="card inspector">${inspHtml}</aside>
+      </div>
+    `;
+
+    const wrap = $("mainMapWrap");
+    wireNodeHoverAndDrag(wrap, s.nodes, s.edges, s.blocked,
+      (id) => { state.selNode = id; state.selEdge = null; renderMap(); },
+      (edge) => { state.selEdge = edge; renderMap(); },
+      true
+    );
+
+    // Pan & Zoom on background
+    const svg = wrap.querySelector("svg");
+    wrap.onwheel = (ev) => {
+      ev.preventDefault();
+      const f = ev.deltaY > 0 ? 1.12 : 0.89;
+      const nw = Math.max(400, Math.min(2000, state.mapView.w * f));
+      const nh = Math.max(220, Math.min(1200, state.mapView.h * f));
+      state.mapView.x += (state.mapView.w - nw) / 2;
+      state.mapView.y += (state.mapView.h - nh) / 2;
+      state.mapView.w = nw; state.mapView.h = nh;
+      svg.setAttribute("viewBox", `${state.mapView.x} ${state.mapView.y} ${state.mapView.w} ${state.mapView.h}`);
+    };
+    svg.onmousedown = (ev) => {
+      if (ev.target.closest("[data-node]") || ev.target.closest("[data-edge-type]")) return;
+      const sx = ev.clientX, sy = ev.clientY, vx = state.mapView.x, vy = state.mapView.y;
+      const rect = svg.getBoundingClientRect();
+      const move = (e) => {
+        state.mapView.x = vx - (e.clientX - sx) * (state.mapView.w / rect.width);
+        state.mapView.y = vy - (e.clientY - sy) * (state.mapView.h / rect.height);
+        svg.setAttribute("viewBox", `${state.mapView.x} ${state.mapView.y} ${state.mapView.w} ${state.mapView.h}`);
+      };
+      const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    };
+
+    $("chkAllow").onchange = (e) => { state.showAllowed = e.target.checked; renderMap(); };
+    $("chkBlock").onchange = (e) => { state.showBlocked = e.target.checked; renderMap(); };
+    $("chkLbl").onchange = (e) => { state.showLabels = e.target.checked; renderMap(); };
+    $("chkDet").onchange = (e) => { state.showDetectZones = e.target.checked; renderMap(); };
+    $("zIn").onclick = () => { state.mapView.w *= 0.85; state.mapView.h *= 0.85; state.mapView.x += 50; state.mapView.y += 28; renderMap(); };
+    $("zOut").onclick = () => { state.mapView.w *= 1.15; state.mapView.h *= 1.15; state.mapView.x -= 50; state.mapView.y -= 28; renderMap(); };
+    $("zReset").onclick = () => { state.mapView = { x:0, y:0, w:1080, h:580 }; delete state.customPos[state.sc]; state.isoNodes.clear(); renderMap(); };
+    if ($("toggleIso")) $("toggleIso").onclick = () => { state.isoNodes.has(state.selNode) ? state.isoNodes.delete(state.selNode) : state.isoNodes.add(state.selNode); renderMap(); };
+    if ($("clrEdge")) $("clrEdge").onclick = () => { state.selEdge = null; renderMap(); };
+  }
+
+  /* ======================== 3. SIMULATION & DETECTION VISUALIZER ======================== */
+  function stopReplay() { if (state.timer) { clearInterval(state.timer); state.timer = null; } state.playing = false; }
+  function stopDemo() { if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; } state.demoPlaying = false; }
+
+  function renderSim() {
+    const s = scData();
+    if (!state.demoPaths.length) state.demoPaths = pickDiverseDemoPaths(s.paths);
+
+    const subBar = `
+      <div class="submode-bar">
+        <div class="flex">
+          <button class="${state.simMode==='demo'?'active':''}" id="modeDemo">📡 Multi-Path &amp; Detection Visualizer (UI Demo)</button>
+          <button class="${state.simMode==='replay'?'active':''}" id="modeReplay">▶ Recorded Mesa Run Replay (10 seeds)</button>
+        </div>
+        <span class="badge ${state.simMode==='demo'?'b-amber':'b-cyan'}">
+          ${state.simMode==='demo' ? 'VISUAL WALKTHROUGH · NOT REAL-TIME' : 'ACTUAL PYTHON MODEL LOG'}
+        </span>
+      </div>
+    `;
+
+    if (state.simMode === "demo") renderSimDemo(subBar);
+    else renderSimReplay(subBar);
+
+    $("modeDemo").onclick = () => { stopReplay(); state.simMode = "demo"; renderSim(); };
+    $("modeReplay").onclick = () => { stopDemo(); state.simMode = "replay"; renderSim(); };
+  }
+
+  function computePathRace(pathObj, detScale, stealth, delayH) {
+    // Visual deterministic walkthrough using the model's exact per-zone detection formula
+    const detCfg = DATA.config.defender.detect;
+    let surv = 1.0;
+    const steps = [];
+    for (let i = 0; i < pathObj.hops.length; i++) {
+      const h = pathObj.hops[i];
+      const pRaw = detCfg[h.zone] * detScale * (1 - stealth / 2);
+      const p = Math.min(0.95, Math.max(0.01, pRaw));
+      surv *= (1 - p);
+      // Approximate expected detection hour (simple visual pacing: 1 hop per ~4h)
+      const arriveH = (i + 1) * 4;
+      const detectedLikely = (1 - surv) >= 0.45;
+      const alertDoneH = arriveH + delayH;
+      steps.push({ ...h, pDet: p, cumDet: 1 - surv, arriveH, alertDoneH, detectedLikely });
+    }
+    return steps;
+  }
+
+  function renderSimDemo(subBar) {
+    const s = scData();
+    const pos = getPos(s.nodes, state.sc, false);
+    const chosen = state.demoPaths.map(idx => s.paths[idx]).filter(Boolean);
+    const maxLen = Math.max(1, ...chosen.map(p => p.hops.length));
+
+    const races = chosen.map((p, rIdx) => ({
+      idx: state.demoPaths[rIdx],
+      tag: p.tag,
+      color: PATH_COLORS[rIdx],
+      cls: rIdx === 0 ? "edge-attack" : rIdx === 1 ? "edge-attack-alt" : "edge-attack-blue",
+      steps: computePathRace(p, state.demoDetScale, state.demoStealth, state.demoDelay),
+    }));
+
+    // Build edges + animated tokens up to demoStep
+    const hlEdges = [];
+    const nodeStates = {};
+    const radarNodes = {};
+    const tokens = [];
+    races.forEach((race, rIdx) => {
+      const upto = Math.min(state.demoStep, race.steps.length);
+      for (let i = 0; i < upto; i++) {
+        const st = race.steps[i];
+        hlEdges.push({ src: st.src, dst: st.dst, cls: race.cls, offset: (rIdx - 1) * 18 });
+        if (st.dst === "PLC-01" && i === upto - 1) nodeStates[st.dst] = "compromised";
+        else if (!nodeStates[st.dst]) nodeStates[st.dst] = "compromised";
+        if (i === upto - 1) {
+          if (st.pDet >= 0.08 || st.cumDet >= 0.25) radarNodes[st.dst] = st.cumDet >= 0.45 ? "blue" : "amber";
+          if (pos[st.dst]) {
+            const [x, y] = pos[st.dst];
+            tokens.push({ x: x + (rIdx - 1) * 12, y: y - 22, color: race.color, label: `P${rIdx+1}` });
+          }
+        }
+      }
+    });
+
+    const stepSummary = races.map((race, rIdx) => {
+      const curIdx = Math.min(state.demoStep, race.steps.length) - 1;
+      const cur = curIdx >= 0 ? race.steps[curIdx] : null;
+      const totalDet = race.steps[race.steps.length - 1]?.cumDet || 0;
+      const curDet = cur ? cur.cumDet : 0;
+      const status = !cur ? "Waiting at Internet"
+        : cur.dst === "PLC-01" && cur.cumDet < 0.5 ? "⚠ Reached PLC (low detection)"
+        : cur.dst === "PLC-01" ? "🛡 Reached PLC (alert likely fired)"
+        : cur.cumDet >= 0.45 ? `📡 Likely detected at ${cur.dst}`
+        : `Moving through ${cur.dst} (${cur.zone})`;
+      return `<div class="race-card" style="border-left:3px solid ${race.color}">
+        <div class="between">
+          <b><span style="color:${race.color}">P${rIdx+1}</span> · ${esc(race.tag)}</b>
+          <span class="num muted">${race.steps.length} hops</span>
+        </div>
+        <div style="font-size:11.5px;margin:4px 0" class="muted">${cur ? `${esc(cur.src)} → <b>${esc(cur.dst)}</b> via ${esc(cur.via)}` : "Press Play or Step to start"}</div>
+        <div class="between" style="font-size:11px;margin-bottom:3px"><span>Cumulative detection chance</span><b class="num">${pct(cur ? curDet : 0)}</b> <span class="muted">(full: ${pct(totalDet)})</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${(cur ? curDet : 0)*100}%;background:${curDet>=0.45?'#3B82F6':curDet>=0.25?'#F59E0B':race.color}"></div></div>
+        <div style="font-size:11px;margin-top:5px;color:#CBD5E1">${status}</div>
+      </div>`;
+    }).join("");
+
+    const pathSelectors = [0, 1, 2].map(slot => `
+      <label class="muted" style="display:flex;align-items:center;gap:6px;font-size:11.5px">
+        <span style="color:${PATH_COLORS[slot]};font-weight:700">P${slot+1}</span>
+        <select data-pslot="${slot}" style="max-width:290px">
+          ${s.paths.map((p, idx) => `<option value="${idx}" ${state.demoPaths[slot]===idx?'selected':''}>${esc(p.tag)} · ${p.entry}→PLC (${p.length}h, det ${pct(p.cum_detect,0)})</option>`).join("")}
+        </select>
+      </label>
+    `).join("");
+
+    $("view-sim").innerHTML = subBar + `
+      <div class="callout cyan mb" style="font-size:12px">
+        <b>How to read this visual demo:</b> Compare up to <b>3 different attack paths side-by-side</b> advancing hop by hop.
+        Glowing <span style="color:#FCD34D">amber radar rings</span> show defender sensors watching each zone; <span style="color:#93C5FD">blue rings</span> indicate cumulative detection crossed 45%.
+        Adjust the sliders below to preview how sharper detection or stealthier attackers shift interception across paths.
+      </div>
+      <div class="grid g-sim">
+        <div class="map-shell">
+          <div class="map-toolbar">
+            <div class="group">
+              <button class="primary" id="demoPlay">${state.demoPlaying ? "⏸ Pause" : "▶ Play Race"}</button>
+              <button id="demoBack">◀ Step</button>
+              <button id="demoFwd">Step ▶</button>
+              <button id="demoReset">↺ Reset</button>
+              <span class="badge b-cyan num">HOP ${state.demoStep} / ${maxLen}</span>
+            </div>
+            <div class="group">
+              <span class="muted">Detection ×<b class="num">${state.demoDetScale.toFixed(1)}</b></span>
+              <input type="range" id="demoDet" min="0.5" max="4" step="0.5" value="${state.demoDetScale}" style="width:90px">
+              <span class="muted">Stealth <b class="num">${state.demoStealth.toFixed(1)}</b></span>
+              <input type="range" id="demoStl" min="0" max="1" step="0.1" value="${state.demoStealth}" style="width:80px">
+            </div>
+          </div>
+          <div class="svg-wrap compact">
+            ${buildNetworkSvg({
+              nodes: s.nodes, edges: s.edges, highlightEdges: hlEdges,
+              nodeStates, radarNodes, movingTokens: tokens,
+              showAllowed: true, showBlocked: false, showLabels: true, showDetectZones: true,
+              allowCustom: false, idPrefix: "demo",
+              detScale: state.demoDetScale, stealth: state.demoStealth,
+            })}
+          </div>
+          <div class="map-toolbar" style="border-top:1px solid var(--border);border-bottom:none">
+            <div class="group" style="gap:10px">${pathSelectors}</div>
+          </div>
+        </div>
+        <aside class="card" style="display:flex;flex-direction:column;gap:10px">
+          <h3>Competing Path Detection Race</h3>
+          ${stepSummary}
+          <div style="border-top:1px solid var(--border);padding-top:10px">
+            <h3>Response Delay Timeline (preview: <span class="num">${state.demoDelay} h</span>)</h3>
+            <input type="range" id="demoDel" min="1" max="24" step="1" value="${state.demoDelay}" style="width:100%">
+            <div class="muted" style="font-size:11.5px;margin-top:4px">
+              If a sensor triggers at hop 2 (~h 8), Defender isolates the host at <b>h ${8 + state.demoDelay}</b>.
+              Shorter delay cuts off lateral pivots before the attacker reaches <span class="num">PLC-01</span>!
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    $("demoPlay").onclick = () => {
+      if (state.demoPlaying) { stopDemo(); renderSim(); return; }
+      if (state.demoStep >= maxLen) state.demoStep = 0;
+      state.demoPlaying = true;
+      state.demoTimer = setInterval(() => {
+        state.demoStep++;
+        if (state.demoStep >= maxLen) { stopDemo(); }
+        renderSim();
+      }, 1150);
+      renderSim();
+    };
+    $("demoBack").onclick = () => { stopDemo(); state.demoStep = Math.max(0, state.demoStep - 1); renderSim(); };
+    $("demoFwd").onclick = () => { stopDemo(); state.demoStep = Math.min(maxLen, state.demoStep + 1); renderSim(); };
+    $("demoReset").onclick = () => { stopDemo(); state.demoStep = 0; renderSim(); };
+    $("demoDet").oninput = (e) => { state.demoDetScale = +e.target.value; renderSim(); };
+    $("demoStl").oninput = (e) => { state.demoStealth = +e.target.value; renderSim(); };
+    $("demoDel").oninput = (e) => { state.demoDelay = +e.target.value; renderSim(); };
+    $("view-sim").querySelectorAll("select[data-pslot]").forEach(sel => {
+      sel.onchange = () => { stopDemo(); state.demoPaths[+sel.dataset.pslot] = +sel.value; state.demoStep = 0; renderSim(); };
+    });
+  }
+
+  function renderSimReplay(subBar) {
+    const s = scData();
+    const run = s.runs[state.runIdx];
+    const events = run.events;
+    const upto = Math.min(state.eventIdx, events.length);
+
+    const nodeStates = {};
+    const radarNodes = {};
+    const hlEdges = [];
+    const alertsPending = [];
+    for (let i = 0; i < upto; i++) {
+      const e = events[i];
+      if (e.actor === "defender") {
+        if (e.kind === "alert") {
+          radarNodes[e.dst] = "amber";
+          alertsPending.push({ t: e.t, dst: e.dst, via: e.via, due: e.t + DATA.config.defender.response_delay });
+        } else if (e.kind === "isolate") {
+          nodeStates[e.dst] = "isolated";
+          radarNodes[e.dst] = "blue";
+        } else if (e.kind === "patch") {
+          if (nodeStates[e.dst] !== "compromised") nodeStates[e.dst] = "patched";
+          radarNodes[e.dst] = "blue";
+        }
+      } else if (e.ok) {
+        nodeStates[e.dst] = "compromised";
+      }
+      if (i === upto - 1 && e.src && e.dst && e.actor !== "defender") {
+        hlEdges.push({ src: e.src, dst: e.dst, cls: e.ok ? "edge-attack" : "edge-attack-alt" });
+      }
+    }
+    const curHour = upto > 0 ? events[upto - 1].t : 0;
+    const outBadge = run.outcome === "plc_compromised" ? "b-red" : run.outcome === "attacker_removed" ? "b-green" : "b-amber";
+
+    $("view-sim").innerHTML = subBar + `
+      <div class="grid g-sim">
+        <div class="map-shell">
+          <div class="map-toolbar">
+            <div class="group">
+              <select id="runSel">${s.runs.map((r,i)=>`<option value="${i}" ${i===state.runIdx?'selected':''}>Seed #${r.seed} · ${r.outcome.replace('_',' ')} (${r.hours}h)</option>`).join("")}</select>
+              <button class="primary" id="repPlay">${state.playing ? "⏸ Pause" : "▶ Play"}</button>
+              <button id="repBack">◀</button>
+              <button id="repFwd">▶|</button>
+              <button id="repReset">↺</button>
+              <select id="repSpd">
+                ${[0.5,1,2,4].map(sp=>`<option value="${sp}" ${sp===state.speed?'selected':''}>${sp}x</option>`).join("")}
+              </select>
+            </div>
+            <div class="group">
+              <span class="badge b-cyan num">h${curHour} / ${run.hours}h</span>
+              <span class="badge ${outBadge}">${esc(run.outcome.toUpperCase())}</span>
+            </div>
+          </div>
+          <div style="padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border)">
+            <input type="range" id="repScrub" min="0" max="${events.length}" value="${upto}" style="width:100%">
+          </div>
+          <div class="svg-wrap compact">
+            ${buildNetworkSvg({
+              nodes: s.nodes, edges: s.edges, highlightEdges: hlEdges,
+              nodeStates, radarNodes, showAllowed: true, showBlocked: false,
+              showLabels: true, showDetectZones: true, allowCustom: false, idPrefix: "rep",
+            })}
+          </div>
+        </div>
+        <aside class="card" style="display:flex;flex-direction:column;gap:10px">
+          <div class="between"><h3>Event Log</h3><span class="muted num">${upto}/${events.length} events</span></div>
+          <div class="log-box" id="logBox">
+            ${events.slice(Math.max(0, upto - 40), upto).map((e, k, arr) => {
+              const cls = e.actor === "defender" ? (e.kind === "alert" ? "alert" : "def") : (e.ok ? "ok" : "fail");
+              const isNow = k === arr.length - 1 ? "now" : "";
+              const viaHtml = e.via.startsWith("CVE-") ? `<a href="https://nvd.nist.gov/vuln/detail/${esc(e.via)}" target="_blank">${esc(e.via)}</a>` : esc(e.via);
+              return `<div class="log-row ${cls} ${isNow}">
+                <span class="muted num">h${String(e.t).padStart(3," ")}</span>
+                <span style="flex:1"><b>${esc(e.actor)}</b> ${esc(e.kind)} ${e.src?esc(e.src)+"→":""}${esc(e.dst)} <span class="muted">${viaHtml}</span></span>
+              </div>`;
+            }).join("") || `<div class="muted" style="padding:12px">Press Play or Step Forward to replay seed #${run.seed}.</div>`}
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:8px">
+            <h3>Recent Sensor Alerts</h3>
+            <div class="muted" style="font-size:11.5px">
+              ${alertsPending.slice(-4).reverse().map(a => `<div>📡 h${a.t}: <b>${esc(a.dst)}</b> (${esc(a.via)}) — response due h${a.due}</div>`).join("") || "No alerts fired yet."}
+            </div>
+          </div>
+        </aside>
+      </div>
+    `;
+
+    const lb = $("logBox"); if (lb) lb.scrollTop = lb.scrollHeight;
+    $("runSel").onchange = (e) => { stopReplay(); state.runIdx = +e.target.value; state.eventIdx = 0; renderSim(); };
+    $("repSpd").onchange = (e) => { state.speed = +e.target.value; if (state.playing) { stopReplay(); startReplay(); } };
+    $("repPlay").onclick = () => { if (state.playing) { stopReplay(); renderSim(); } else startReplay(); };
+    $("repBack").onclick = () => { stopReplay(); state.eventIdx = Math.max(0, state.eventIdx - 1); renderSim(); };
+    $("repFwd").onclick = () => { stopReplay(); state.eventIdx = Math.min(events.length, state.eventIdx + 1); renderSim(); };
+    $("repReset").onclick = () => { stopReplay(); state.eventIdx = 0; renderSim(); };
+    $("repScrub").oninput = (e) => { stopReplay(); state.eventIdx = +e.target.value; renderSim(); };
+  }
+
+  function startReplay() {
+    const events = scData().runs[state.runIdx].events;
+    if (state.eventIdx >= events.length) state.eventIdx = 0;
+    state.playing = true;
+    state.timer = setInterval(() => {
+      state.eventIdx++;
+      if (state.eventIdx >= events.length) stopReplay();
+      renderSim();
+    }, Math.max(120, Math.round(620 / state.speed)));
+    renderSim();
+  }
+
+  /* ======================== 4. ATTACK PATHS ======================== */
+  function renderPaths() {
+    const s = scData();
+    const tags = ["all", ...new Set(s.paths.map(p => p.tag))];
+    const filtered = s.paths.filter(p =>
+      (state.pathFilter === "all" || p.tag === state.pathFilter) &&
+      (!state.pathSearch || p.hops.some(h => `${h.src} ${h.dst} ${h.via}`.toLowerCase().includes(state.pathSearch.toLowerCase())))
+    );
+    if (state.pathIdx >= filtered.length) state.pathIdx = 0;
+    const sel = filtered[state.pathIdx];
+
+    const hlEdges = sel ? sel.hops.map((h, i) => ({ src: h.src, dst: h.dst, cls: "edge-attack", step: i + 1 })) : [];
+    const nStates = {};
+    if (sel) sel.hops.forEach((h, i) => nStates[h.dst] = i === sel.hops.length - 1 ? "compromised" : "compromised");
+
+    const hopsHtml = sel ? sel.hops.map((h, i) => {
+      const dotCls = h.kind === "phishing" ? "phish" : h.kind === "login" ? "login" : (h.dst === "PLC-01" ? "plc" : "");
+      const tech = h.technique ? DATA.techniques[h.technique] : null;
+      const adv = DATA.advisories[h.via];
+      const isCve = h.via.startsWith("CVE-");
+      return `<div class="hop-line">
+        <div class="hop-dot ${dotCls}">${i + 1}</div>
+        <div class="between">
+          <b>${esc(h.src)} → ${esc(h.dst)}</b>
+          <span class="badge ${h.kind==='phishing'?'b-amber':h.kind==='login'?'b-purple':'b-red'}">${esc(h.kind.toUpperCase())}</span>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:2px">
+          Via: ${isCve ? `<a href="https://nvd.nist.gov/vuln/detail/${esc(h.via)}" target="_blank"><b>${esc(h.via)} ↗</b></a>` : `<span class="num">${esc(h.via)}</span>`}
+          ${h.service ? ` · Service <span class="num">${esc(h.service)}</span>` : ""}
+          · Rule <span class="badge b-cyan">${esc(h.rule)}</span>
+        </div>
+        <div class="muted" style="font-size:11px;margin-top:3px">
+          Zone: ${esc(h.zone)} · Hop detect: <span class="num">${pct(h.p_detect,1)}</span> · Cumulative caught: <span class="num">${pct(h.cum_detect,1)}</span>
+          ${tech ? ` · <a href="${esc(tech.url)}" target="_blank"><span class="badge b-blue">${esc(tech.id)}: ${esc(tech.name)} ↗</span></a>` : ""}
+          ${h.dst === "PLC-01" ? ` · <a href="https://attack.mitre.org/techniques/T0855/" target="_blank"><span class="badge b-red">T0855 Impact ↗</span></a>` : ""}
+        </div>
+        ${adv ? `<div class="muted" style="font-size:11px;margin-top:3px">Advisory: <b>${esc(adv.advisory)}</b> — ${esc(adv.title)}</div>` : ""}
+      </div>`;
+    }).join("") : `<div class="muted">No paths match filter.</div>`;
+
+    $("view-paths").innerHTML = `
+      <div class="grid g-paths">
+        <div class="card">
+          <div class="between mb"><h3>Attack Paths</h3><span class="badge b-cyan num">${s.total_paths} total (showing ${s.paths.length})</span></div>
+          <div class="flex mb">
+            <input type="text" id="pSearch" placeholder="Search host or CVE..." value="${esc(state.pathSearch)}" style="flex:1;min-width:120px">
+          </div>
+          <div class="flex mb">
+            ${tags.map(t => `<button class="${state.pathFilter===t?'primary':''}" data-ptag="${esc(t)}" style="padding:3px 8px;font-size:11px">${esc(t)}</button>`).join("")}
+          </div>
+          <div class="list-scroll">
+            ${filtered.map((p, idx) => `
+              <div class="item-row ${idx===state.pathIdx?'on':''}" data-pidx="${idx}">
+                <div class="between">
+                  <span class="badge ${p.tag==='VPN bypass'?'b-red':p.tag==='Jump host'?'b-amber':'b-blue'}">${esc(p.tag)}</span>
+                  <span class="num muted">${p.length} hops</span>
+                </div>
+                <div style="font-size:11.5px;margin-top:4px;font-family:var(--mono)">${esc(p.entry)} → ${p.hops.slice(1).map(h=>esc(h.dst)).join(" → ")}</div>
+                <div class="muted" style="font-size:11px;margin-top:3px">Est. cumulative detection: <span class="num">${pct(p.cum_detect,0)}</span></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="map-shell">
+            <div class="map-toolbar">
+              <span class="muted">Highlighted deterministic attack route (animated red flow)</span>
+              ${sel ? `<button class="primary" id="sendToDemo">📡 Compare in Detection Race</button>` : ""}
+            </div>
+            <div class="svg-wrap compact">
+              ${buildNetworkSvg({
+                nodes: s.nodes, edges: s.edges, highlightEdges: hlEdges,
+                nodeStates: nStates, showAllowed: true, showBlocked: false,
+                showLabels: true, showDetectZones: true, allowCustom: false, idPrefix: "pth",
+              })}
+            </div>
+          </div>
+          <div class="card">
+            <h3>Hop-by-Hop Breakdown &amp; ATT&amp;CK Mapping</h3>
+            <div style="margin-top:8px">${hopsHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    $("pSearch").oninput = (e) => { state.pathSearch = e.target.value; state.pathIdx = 0; renderPaths(); };
+    $("view-paths").querySelectorAll("button[data-ptag]").forEach(b => b.onclick = () => { state.pathFilter = b.dataset.ptag; state.pathIdx = 0; renderPaths(); });
+    $("view-paths").querySelectorAll("[data-pidx]").forEach(el => el.onclick = () => { state.pathIdx = +el.dataset.pidx; renderPaths(); });
+    if ($("sendToDemo") && sel) {
+      $("sendToDemo").onclick = () => {
+        const origIdx = s.paths.indexOf(sel);
+        if (origIdx >= 0) state.demoPaths[0] = origIdx;
+        state.simMode = "demo"; state.demoStep = 1; state.tab = "sim";
+        renderTopBar(); switchTab();
+      };
+    }
+  }
+
+  /* ======================== 5. FIXES & MIN-CUT ======================== */
+  function renderFixes() {
+    const s = scData();
+    const rk = s.ranking;
+    if (!rk) { $("view-fixes").innerHTML = `<div class="card">Run experiments to populate verified fixes.</div>`; return; }
+
+    // Determine active cut edges visually based on toggled fixes
+    const cutEdges = new Set();
+    const patchedNodes = {};
+    const toggledList = [];
+    state.appliedFixes.forEach(idx => {
+      const f = rk.fixes[idx];
+      if (!f) return;
+      toggledList.push(f);
+      (f.fixes || []).forEach(sub => {
+        if (sub.type === "patch") patchedNodes[sub.device] = "patched";
+        if (sub.type === "remove_rule") {
+          s.edges.forEach(e => {
+            if (Object.values(e.services).includes(sub.rule)) cutEdges.add(`${e.src}->${e.dst}`);
+          });
+        }
+        if (sub.type === "block") {
+          const dstNode = s.nodes.find(n => n.ip + "/32" === sub.dest);
+          if (dstNode) {
+            s.edges.forEach(e => {
+              if (e.dst === dstNode.device_id) cutEdges.add(`${e.src}->${e.dst}`);
+            });
+          }
+        }
+      });
+    });
+
+    const bestApplied = toggledList.length ? toggledList.reduce((a, b) => a.p < b.p ? a : b) : rk.before;
+    const deltaP = rk.before.p - bestApplied.p;
+
+    $("view-fixes").innerHTML = `
+      <div class="grid g-3">
+        <div class="card kpi">
+          <div class="label">Before Fixes (Baseline)</div>
+          <div class="val" style="color:#EF4444">${pct(rk.before.p)}</div>
+          <div class="sub">${rk.before.paths} attack paths · Median ${rk.before.median ?? "—"} h</div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Selected Best Fix Outcome</div>
+          <div class="val" style="color:${bestApplied.p < 0.2 ? '#22C55E' : bestApplied.p < 0.6 ? '#F59E0B' : '#EF4444'}">${pct(bestApplied.p)}</div>
+          <div class="sub">${bestApplied.paths} remaining paths · ${toggledList.length ? `Risk drop: <b>−${pct(deltaP)}</b>` : "Toggle a fix below"}</div>
+        </div>
+        <div class="card kpi">
+          <div class="label">Safe Candidates Verified</div>
+          <div class="val" style="color:#22D3EE">${rk.tested}</div>
+          <div class="sub">All verified to preserve <span class="num">F01–F09</span> required flows</div>
+        </div>
+      </div>
+
+      <div class="callout green mt" style="font-size:12px">
+        <b>Weighted Min-Cut First Suggestion:</b>
+        ${rk.min_cut.length ? rk.min_cut.map(e => `<span class="badge b-cyan num">${esc(e)}</span>`).join(" ") : "none"}
+        <br><span class="muted">Remember: min-cut is a heuristic starting point. Each candidate below was actually rebuilt in the digital twin, checked against <b>required_flows.csv</b>, re-run through path search, and tested with 500 seeded simulation runs. <b>CVE-2021-22681</b> and <b>CVE-2022-1161</b> are excluded from patching because CISA advisories list mitigations only.</span>
+      </div>
+
+      <div class="grid g-2 mt">
+        <div class="card">
+          <div class="between mb"><h3>Ranked Verified Fixes (Toggle to Preview)</h3><button id="clearFixes">Clear selection</button></div>
+          <table>
+            <thead><tr><th>Apply</th><th>Fix</th><th>Cost</th><th>Paths</th><th>P(PLC) After</th></tr></thead>
+            <tbody>
+              ${rk.fixes.map((f, i) => `
+                <tr>
+                  <td><input type="checkbox" class="fix-toggle" data-fidx="${i}" ${state.appliedFixes.has(i)?'checked':''}></td>
+                  <td>
+                    <b>${esc(f.label)}</b>
+                    <div class="muted" style="font-size:11px">CI: ${pct(f.lo)}–${pct(f.hi)} · Median ${f.median ?? "—"} h · Avg dev ${f.devices}</div>
+                  </td>
+                  <td><span class="badge ${f.cost<=1?'b-green':f.cost<=2?'b-amber':'b-red'} num">${f.cost}</span></td>
+                  <td class="num">${f.paths}</td>
+                  <td class="num"><b style="color:${f.p===0?'#22C55E':f.p<rk.before.p-0.2?'#FCD34D':'#FCA5A5'}">${pct(f.p)}</b></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Visual Before vs After Topology</h3>
+          <p class="muted mb">Purple dashed links indicate connections severed by your selected fix; blue nodes indicate patched hosts.</p>
+          <div class="svg-wrap mini">
+            ${buildNetworkSvg({
+              nodes: s.nodes, edges: s.edges, cutEdges, nodeStates: patchedNodes,
+              showAllowed: true, showBlocked: false, showLabels: true, showDetectZones: false,
+              allowCustom: false, idPrefix: "fix",
+            })}
+          </div>
+          <div class="mt" style="font-size:12px">
+            <b>Comparison:</b> ${esc(rk.before.label)} (<span class="num">${pct(rk.before.p)}</span>, ${rk.before.paths} paths)
+            → <b>${esc(bestApplied.label)}</b> (<span class="num">${pct(bestApplied.p)}</span>, ${bestApplied.paths} paths).
+          </div>
+        </div>
+      </div>
+    `;
+
+    $("view-fixes").querySelectorAll(".fix-toggle").forEach(cb => {
+      cb.onchange = () => {
+        const idx = +cb.dataset.fidx;
+        cb.checked ? state.appliedFixes.add(idx) : state.appliedFixes.delete(idx);
+        renderFixes();
+      };
+    });
+    $("clearFixes").onclick = () => { state.appliedFixes.clear(); renderFixes(); };
+  }
+
+  /* ======================== 6. EXPERIMENTS ======================== */
+  function svgHistogram(times, median) {
+    if (!times || !times.length) return `<p class="muted">No hits recorded.</p>`;
+    const W = 520, H = 220, pad = { l: 42, r: 16, t: 18, b: 34 };
+    const bins = 20, maxX = Math.max(336, ...times);
+    const counts = new Array(bins).fill(0);
+    times.forEach(t => counts[Math.min(bins - 1, Math.floor(t / maxX * bins))]++);
+    const maxY = Math.max(1, ...counts);
+    const bw = (W - pad.l - pad.r) / bins;
+    let bars = counts.map((c, i) => {
+      const h = (c / maxY) * (H - pad.t - pad.b);
+      const x = pad.l + i * bw, y = H - pad.b - h;
+      return `<rect x="${x+1}" y="${y}" width="${bw-2}" height="${h}" fill="#EF4444" opacity=".85" rx="2"><title>${Math.round(i*maxX/bins)}–${Math.round((i+1)*maxX/bins)} h: ${c} runs</title></rect>`;
+    }).join("");
+    let medLine = "";
+    if (median != null) {
+      const mx = pad.l + (median / maxX) * (W - pad.l - pad.r);
+      medLine = `<line x1="${mx}" x2="${mx}" y1="${pad.t}" y2="${H-pad.b}" stroke="#22D3EE" stroke-width="2" stroke-dasharray="4 3"/>
+                 <text x="${mx+4}" y="${pad.t+12}" fill="#22D3EE" font-size="10.5" font-family="monospace">Median ${median}h</text>`;
+    }
+    return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+      <line x1="${pad.l}" x2="${W-pad.r}" y1="${H-pad.b}" y2="${H-pad.b}" stroke="#314463"/>
+      <line x1="${pad.l}" x2="${pad.l}" y1="${pad.t}" y2="${H-pad.b}" stroke="#314463"/>
+      ${bars}${medLine}
+      <text x="${W/2}" y="${H-6}" fill="#94A3B8" font-size="10.5" text-anchor="middle">Hours to PLC compromise (n=${times.length} hits; censored runs excluded)</text>
+      <text x="12" y="${H/2}" fill="#94A3B8" font-size="10.5" transform="rotate(-90 12 ${H/2})" text-anchor="middle">Runs</text>
+    </svg>`;
+  }
+
+  function svgTornado(sens, baseP) {
+    const W = 540, H = 220, pad = { l: 195, r: 22, t: 24, b: 30 };
+    const xPos = (p) => pad.l + p * (W - pad.l - pad.r);
+    const rowH = (H - pad.t - pad.b) / Math.max(1, sens.length);
+    let rows = sens.map((r, i) => {
+      const y = pad.t + i * rowH + rowH * 0.2;
+      const bh = rowH * 0.28;
+      const bx = xPos(baseP), lx = xPos(r.low), hx = xPos(r.high);
+      return `
+        <text x="${pad.l-8}" y="${y+bh}" fill="#CBD5E1" font-size="10.5" text-anchor="end">${esc(r.label)}</text>
+        <rect x="${Math.min(bx,lx)}" y="${y}" width="${Math.max(2,Math.abs(lx-bx))}" height="${bh}" fill="#3B82F6" rx="2"><title>First setting: ${pct(r.low)}</title></rect>
+        <rect x="${Math.min(bx,hx)}" y="${y+bh+2}" width="${Math.max(2,Math.abs(hx-bx))}" height="${bh}" fill="#F59E0B" rx="2"><title>Second setting: ${pct(r.high)}</title></rect>
+      `;
+    }).join("");
+    return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+      ${[0,.25,.5,.75,1].map(t => `<line x1="${xPos(t)}" x2="${xPos(t)}" y1="${pad.t}" y2="${H-pad.b}" stroke="#24324A" stroke-dasharray="2 3"/><text x="${xPos(t)}" y="${H-10}" fill="#94A3B8" font-size="9.5" text-anchor="middle">${t*100}%</text>`).join("")}
+      ${rows}
+      <line x1="${xPos(baseP)}" x2="${xPos(baseP)}" y1="${pad.t-6}" y2="${H-pad.b}" stroke="#22D3EE" stroke-width="2"/>
+      <text x="${xPos(baseP)}" y="${pad.t-10}" fill="#22D3EE" font-size="9.5" text-anchor="middle">Base ${pct(baseP,0)}</text>
+    </svg>`;
+  }
+
+  function svgBudget() {
+    const W = 540, H = 220, pad = { l: 44, r: 24, t: 22, b: 32 };
+    const xPos = (k) => pad.l + (k / 4) * (W - pad.l - pad.r);
+    const yPos = (p) => H - pad.b - p * (H - pad.t - pad.b);
+    const lines = Object.keys(SC_LABELS).map(sc => {
+      const b = DATA.scenarios[sc].budget || [];
+      if (!b.length) return "";
+      const pts = b.map(r => `${xPos(r.k)},${yPos(r.p)}`).join(" ");
+      return `<polyline points="${pts}" fill="none" stroke="${SC_COLOR[sc]}" stroke-width="2.4"/>` +
+             b.map(r => `<circle cx="${xPos(r.k)}" cy="${yPos(r.p)}" r="4" fill="${SC_COLOR[sc]}"><title>${sc} k=${r.k}: ${pct(r.p)}</title></circle>`).join("");
+    }).join("");
+    return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}">
+      ${[0,.25,.5,.75,1].map(t => `<line x1="${pad.l}" x2="${W-pad.r}" y1="${yPos(t)}" y2="${yPos(t)}" stroke="#24324A"/><text x="${pad.l-6}" y="${yPos(t)+3}" fill="#94A3B8" font-size="9.5" text-anchor="end">${t*100}%</text>`).join("")}
+      ${[0,1,2,3,4].map(k => `<text x="${xPos(k)}" y="${H-10}" fill="#94A3B8" font-size="10" text-anchor="middle">k=${k}</text>`).join("")}
+      ${lines}
+      <text x="${W/2}" y="12" fill="#94A3B8" font-size="10" text-anchor="middle">■ A_secure (green)  ■ B_jumphost (amber)  ■ C_flat (red)</text>
+    </svg>`;
+  }
+
+  function renderExperiments() {
+    const s = scData();
+    const b = s.exp_summary;
+    const expRows = Object.keys(SC_LABELS).map(sc => {
+      const r = DATA.scenarios[sc].exp_summary;
+      return `<tr><td><b>${SC_SHORT[sc]}</b></td><td class="num">${r.runs}</td><td class="num">${pct(r.p_plc)}</td><td class="num">${pct(r.p_lo)}–${pct(r.p_hi)}</td><td class="num">${r.median_h ?? "—"} h</td><td class="num">${r.mean_h ?? "—"} h</td><td class="num">${r.restricted_mean_h ?? "—"} h</td><td class="num">${pct(r.detection_rate)}</td><td class="num">${pct(r.removed)}</td></tr>`;
+    }).join("");
+
+    $("view-experiments").innerHTML = `
+      <div class="between mb">
+        <div><h2 style="margin:0">Batch Experiment Results (500 Seeded Runs / Setting)</h2><span class="muted">Censored runs (PLC never reached within 336 h) are excluded from mean/median hours and counted as 336 h in RMST.</span></div>
+        <button class="primary" id="dlCsv">⬇ Download CSV</button>
+      </div>
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Time-to-Compromise Distribution (${SC_SHORT[state.sc]})</h3>
+          ${svgHistogram(s.times, b?.median_h)}
+        </div>
+        <div class="card">
+          <h3>Sensitivity Tornado Chart (${SC_SHORT[state.sc]})</h3>
+          <div class="muted mb" style="font-size:11px"><span style="color:#3B82F6">■</span> First value &nbsp; <span style="color:#F59E0B">■</span> Second value &nbsp; <span style="color:#22D3EE">│</span> Baseline</div>
+          ${svgTornado(s.sensitivity, b?.p_plc || 0)}
+        </div>
+      </div>
+      <div class="grid g-2 mt">
+        <div class="card">
+          <h3>Patch Budget Curve (All Scenarios)</h3>
+          <p class="muted mb">Top <i>k</i> single patches applied before the simulation starts (unpatchable PLC CVEs excluded).</p>
+          ${svgBudget()}
+        </div>
+        <div class="card">
+          <h3>Expected Paths Validation (<span class="num">expected_paths.json</span>)</h3>
+          <div class="callout amber" style="margin-top:8px;font-size:12.5px">
+            <b>Waiting for human ground truth.</b><br>
+            Per project rules, <span class="num">data/scenarios/expected_paths.json</span> was kept intentionally empty so your team can write expected paths by hand before inspecting solver output.
+            Once filled, run <span class="num">python -m experiments.run --merge</span> to compute Precision, Recall, and False Positives.
+          </div>
+          <div class="muted mt" style="font-size:12px">
+            Static plots saved by Python are also available under <span class="num">experiments/results/</span>:
+            <span class="num">time_distribution.png</span>, <span class="num">sensitivity.png</span>, <span class="num">budget.png</span>, and <span class="num">graph_*.png</span>.
+          </div>
+        </div>
+      </div>
+      <div class="card mt">
+        <h3>Baseline Comparison Table (All Scenarios)</h3>
+        <table>
+          <thead><tr><th>Scenario</th><th>Runs</th><th>P(PLC)</th><th>95% CI</th><th>Median</th><th>Mean (hits)</th><th>RMST (336h)</th><th>Detected</th><th>Removed</th></tr></thead>
+          <tbody>${expRows}</tbody>
+        </table>
+      </div>
+    `;
+
+    $("dlCsv").onclick = () => {
+      const header = ["scenario","setting","runs","p_plc","p_lo","p_hi","median_h","mean_h","restricted_mean_h","devices","detection_rate","removed"];
+      const lines = [header.join(",")];
+      for (const sc of Object.keys(SC_LABELS)) {
+        const d = DATA.scenarios[sc];
+        const r = d.exp_summary;
+        lines.push([sc,"default",r.runs,r.p_plc,r.p_lo,r.p_hi,r.median_h,r.mean_h,r.restricted_mean_h,r.devices,r.detection_rate,r.removed].join(","));
+        for (const srow of d.sensitivity || []) {
+          lines.push([sc,`"${srow.label} (first)"`,r.runs,srow.low,srow.low_lo,srow.low_hi,srow.low_med,"","","",""].join(","));
+          lines.push([sc,`"${srow.label} (second)"`,r.runs,srow.high,srow.high_lo,srow.high_hi,srow.high_med,"","","",""].join(","));
+        }
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "cyber_twin_metrics.csv";
+      a.click();
+    };
+  }
+
+  function renderCurrentTab() {
+    if (state.tab === "overview") renderOverview();
+    else if (state.tab === "map") renderMap();
+    else if (state.tab === "sim") renderSim();
+    else if (state.tab === "paths") renderPaths();
+    else if (state.tab === "fixes") renderFixes();
+    else if (state.tab === "experiments") renderExperiments();
+  }
+
+  function renderAll() {
+    renderTopBar();
+    renderCurrentTab();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
