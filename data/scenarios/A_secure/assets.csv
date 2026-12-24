@@ -1,0 +1,28 @@
+device_id,hostname,ip,zone,subnet,device_type,os,services,installed_cves,is_crown_jewel,criticality,user_role
+WS-01,office-pc-1,10.0.10.10,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),3389/tcp,CVE-2017-11882,False,1,office
+WS-02,office-pc-2,10.0.10.11,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),3389/tcp,CVE-2023-38831,False,1,office
+WS-03,office-pc-3,10.0.10.12,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),,CVE-2017-11882,False,1,office
+WS-04,office-pc-4,10.0.10.13,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),,CVE-2023-38831,False,1,office
+WS-05,office-pc-5,10.0.10.14,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),,CVE-2017-11882,False,1,office
+WS-06,office-pc-6,10.0.10.15,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),,CVE-2023-38831,False,1,office
+WS-07,office-pc-7,10.0.10.16,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),,CVE-2017-11882,False,1,office
+WS-IT,it-admin-pc,10.0.10.17,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),3389/tcp,CVE-2017-11882,False,3,it_admin
+WS-OTE,ot-engineer-pc,10.0.10.18,Enterprise,10.0.10.0/24,workstation,Windows 10 1809 (unpatched),3389/tcp,CVE-2023-38831,False,3,ot_engineer
+DC-01,domain-controller,10.0.20.10,Enterprise,10.0.20.0/24,server,Windows Server 2019 (unpatched),445/tcp;3389/tcp,,False,5,
+FS-01,file-server,10.0.20.11,Enterprise,10.0.20.0/24,server,Windows Server 2008 R2 SP1,445/tcp,CVE-2017-0144,False,3,
+PRN-01,print-server,10.0.20.12,Enterprise,10.0.20.0/24,server,Windows Server 2019 (unpatched),445/tcp,CVE-2021-34527,False,2,
+ERP-01,erp-server,10.0.20.13,Enterprise,10.0.20.0/24,server,Linux,443/tcp,,False,3,
+FW-01,plant-firewall,10.0.50.10,DMZ,10.0.50.0/24,firewall,FortiOS 6.0.4,443/tcp,CVE-2018-13379,False,5,
+WEB-01,reporting-portal,10.0.50.11,DMZ,10.0.50.0/24,server,"Linux, Log4j 2.14.1",8080/tcp,CVE-2021-44228,False,2,
+HDMZ-01,historian-mirror,10.0.50.12,DMZ,10.0.50.0/24,server,Windows Server 2019 (unpatched),443/tcp;5450/tcp,,False,3,
+JUMP-01,ot-jump-host,10.0.50.13,DMZ,10.0.50.0/24,server,Windows Server 2019 (unpatched),3389/tcp,,False,4,
+PATCH-01,patch-server,10.0.50.14,DMZ,10.0.50.0/24,server,Windows Server 2019 (unpatched),8530/tcp,,False,2,
+EWS-01,engineering-ws,10.10.10.10,OT Control,10.10.10.0/24,workstation,Windows 7 SP1,3389/tcp;445/tcp,CVE-2019-0708,False,5,
+SCADA-01,scada-server,10.10.10.11,OT Control,10.10.10.0/24,server,Windows Server 2019 (unpatched),3389/tcp,,False,5,
+HIST-01,ot-historian,10.10.10.12,OT Control,10.10.10.0/24,server,Windows Server 2008 R2 SP1,445/tcp;5450/tcp,CVE-2017-0144,False,3,
+HMI-01,line1-hmi,10.10.10.13,OT Control,10.10.10.0/24,hmi,"Windows 7 SP1, InduSoft Web Studio 8.1",1234/tcp;3389/tcp,CVE-2018-8840;CVE-2019-0708,False,4,
+HMI-02,line2-hmi,10.10.10.14,OT Control,10.10.10.0/24,hmi,InduSoft Web Studio 8.1,1234/tcp,CVE-2018-8840,False,4,
+PLC-01,reactor-plc,10.10.20.10,Field,10.10.20.0/24,plc,CompactLogix 5380,44818/tcp,CVE-2021-22681;CVE-2022-1161,True,5,
+PLC-02,mixer-plc,10.10.20.11,Field,10.10.20.0/24,plc,CompactLogix 5370,44818/tcp,CVE-2021-22681,False,4,
+PLC-03,packing-plc,10.10.20.12,Field,10.10.20.0/24,plc,ControlLogix with 1756-EN2T 5.008,44818/tcp,CVE-2023-3595,False,4,
+IO-01,remote-io-gateway,10.10.20.13,Field,10.10.20.0/24,server,Embedded,502/tcp,,False,3,

@@ -1,0 +1,10 @@
+flow_id,source,destination,protocol,port,reason
+F01,HMI-01,PLC-01,tcp,44818,operator control
+F02,HMI-02,PLC-02,tcp,44818,operator control
+F03,SCADA-01,PLC-03,tcp,44818,supervision
+F04,SCADA-01,IO-01,tcp,502,I/O polling
+F05,EWS-01,PLC-01,tcp,44818,engineering changes
+F06,HIST-01,HDMZ-01,tcp,5450,data replication
+F07,WS-01,HDMZ-01,tcp,443,production reports
+F08,WS-OTE,JUMP-01,tcp,3389,remote engineering
+F09,JUMP-01,EWS-01,tcp,3389,remote engineering

@@ -1,0 +1,70 @@
+{
+ "ics-attack.json": {
+  "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/ics-attack/ics-attack.json",
+  "downloaded": "2026-12-24"
+ },
+ "kev.json": {
+  "url": "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json",
+  "downloaded": "2026-12-24"
+ },
+ "icsa-21-056-03.json": {
+  "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2021/icsa-21-056-03.json",
+  "downloaded": "2026-12-24"
+ },
+ "icsa-23-193-01.json": {
+  "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2023/icsa-23-193-01.json",
+  "downloaded": "2026-12-24"
+ },
+ "icsa-22-090-05.json": {
+  "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2022/icsa-22-090-05.json",
+  "downloaded": "2026-12-24"
+ },
+ "icsa-18-107-01.json": {
+  "url": "https://raw.githubusercontent.com/cisagov/CSAF/develop/csaf_files/OT/white/2018/icsa-18-107-01.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2017-0144.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/0xxx/CVE-2017-0144.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2019-0708.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2019/0xxx/CVE-2019-0708.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2021-34527.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/34xxx/CVE-2021-34527.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2017-11882.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2017/11xxx/CVE-2017-11882.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2023-38831.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/38xxx/CVE-2023-38831.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2021-44228.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/44xxx/CVE-2021-44228.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2018-13379.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/13xxx/CVE-2018-13379.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2021-22681.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2021/22xxx/CVE-2021-22681.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2023-3595.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2023/3xxx/CVE-2023-3595.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2022-1161.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2022/1xxx/CVE-2022-1161.json",
+  "downloaded": "2026-12-24"
+ },
+ "CVE-2018-8840.json": {
+  "url": "https://raw.githubusercontent.com/CVEProject/cvelistV5/main/cves/2018/8xxx/CVE-2018-8840.json",
+  "downloaded": "2026-12-24"
+ }
+}

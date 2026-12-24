@@ -1,0 +1,6 @@
+{
+  "_instructions": "Team fills this by hand BEFORE seeing program output. One list item per path: {\"hops\": [{\"from\": \"\", \"to\": \"\", \"service\": \"port/protocol\", \"via\": \"CVE id, credential account, or phishing\"}]}",
+  "A_secure": [],
+  "B_jumphost": [],
+  "C_flat": []
+}
