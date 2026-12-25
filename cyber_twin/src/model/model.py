@@ -1,16 +1,24 @@
 """Mesa model. Run one readable log: python -m src.model.model B_jumphost 7"""
-import copy, sys, yaml, mesa
+import copy
+import sys
+from pathlib import Path
+
+import mesa
+import yaml
+
 from src.ingest.schemas import load_scenario
 from src.twin.graph import build_graph
 from src.agents.agents import AttackerAgent, DefenderAgent, DeviceAgent, UserAgent
 
-CONFIG = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+with (PROJECT_ROOT / "config.yaml").open(encoding="utf-8") as config_file:
+    CONFIG = yaml.safe_load(config_file)
 
 class CyberTwin(mesa.Model):
     def __init__(self, scenario="A_secure", seed=1, cfg=None, graph=None):
         super().__init__(rng=seed)
         self.cfg = copy.deepcopy(cfg or CONFIG)
-        self.site = load_scenario(scenario) if isinstance(scenario, str) else scenario
+        self.site = load_scenario(scenario, root=PROJECT_ROOT / "data") if isinstance(scenario, str) else scenario
         self.graph = graph if graph is not None else build_graph(self.site)
         self.devices = {i: DeviceAgent(self, a) for i, a in self.site["assets"].items()}
         self.users = mesa.agent.AgentSet(

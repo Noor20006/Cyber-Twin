@@ -27,6 +27,11 @@ def test_isolated_device_is_never_attacked():
 def test_seed_reproducible():
     assert CyberTwin("B_jumphost", 5).run().events == CyberTwin("B_jumphost", 5).run().events
 
+def test_model_loads_project_files_outside_working_directory(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    model = CyberTwin("A_secure", 1)
+    assert model.devices
+
 def test_zero_skill_means_nothing_succeeds():
     m = CyberTwin("C_flat", 2, cfg(skill=0)).run()
     assert not any(d.compromised for d in m.devices.values())
