@@ -130,6 +130,7 @@ cyber_twin/
   config.yaml                # Model assumptions and experiment settings
   requirements.txt           # Python dependencies
   app/
+    .streamlit/config.toml   # Dashboard theme, next to its entry point
     dashboard_template.html  # Standalone dashboard template
     dashboard.html           # Exported standalone dashboard
     requirements.txt         # Dependencies for Streamlit Community Cloud
