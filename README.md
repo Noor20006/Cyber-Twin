@@ -3,19 +3,22 @@
 Academic prototype inspired by Frenos (`frenos.io`) for university Agent-Based Modeling coursework.
 **Safety limit:** Pure probabilistic simulation on synthetic factory data. No network scanning, no packet sending, no exploit code, no real company data.
 
+The repository root contains this README and the `cyber_twin/` project folder. All application code, data, documentation, tests, and project configuration are inside `cyber_twin/`.
+
 ---
 
 ## Quick Start
 
 ### Requirements
 - Python 3.12 or newer.
-- Packages listed in `requirements.txt` (installed in the setup below).
+- Packages listed in `cyber_twin/requirements.txt` (installed in the setup below).
 - Windows, macOS, or Linux. Ollama is optional and is not needed for the simulation or dashboard.
 
 ### Windows PowerShell
-Open PowerShell in the project directory (the folder containing `requirements.txt`) and run each command one at a time:
+Open PowerShell at the repository root and run each command one at a time. The first command enters the project folder:
 
 ```powershell
+Set-Location .\cyber_twin
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --upgrade pip
 .\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
@@ -24,14 +27,17 @@ py -m venv .venv
 These commands call the virtual environment's Python directly, so PowerShell activation is not required.
 
 ### macOS or Linux
-Run these commands from the project directory:
+Run these commands from the repository root; `cd cyber_twin` enters the project folder:
 
 ```bash
+cd cyber_twin
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
+
+All remaining commands below are run from inside `cyber_twin/`.
 
 ### Run a simulation
 
@@ -107,36 +113,36 @@ The Streamlit dashboard is split into **Overview, Network Twin, Path Lab, Live S
 ## Project Layout
 
 ```text
-config.yaml                  # All assumed parameters (sensitivity tested)
-data/
-  raw/                       # Downloaded NVD, KEV, ATT&CK ICS, CSAF snapshots + manifest.json
-  processed/                 # cves.csv, cve_port_map.csv
-  scenarios/
-    A_secure/ B_jumphost/ C_flat/
-    expected_paths.json      # Intentionally EMPTY template for team ground truth
-src/
-  ingest/                    # Pydantic schemas, downloader, scenario builder
-  twin/                      # firewall.py (cached CIDR), graph.py, plot.py
-  agents/                    # DeviceAgent, UserAgent, AttackerAgent, DefenderAgent (Mesa 3.5)
-  model/                     # model.py (CyberTwin), export.py (SOC console builder)
-  analysis/                  # metrics.py (Wilson CIs, RMST, precision/recall)
-  remediate/                 # fixes.py (safety check, min-cut, cut_set, best_combo)
-  llm/                       # explainer.py (optional grounded RAG/Ollama explainer)
-app/
-  dashboard_template.html    # Offline dark SOC console template (6 screens + detection race demo)
-  dashboard.html             # Exported self-contained SOC console
-  streamlit_app.py           # Multi-page Streamlit navigation and global controls
-  pages/                     # Overview, network twin, path lab, live run, fixes, experiments
-  ui/shared.py               # Shared theme, scenario data, graph, and animated path helpers
-experiments/
-  run.py                     # 500-seed batch runner + dark SOC matplotlib plots
-  results/                   # results.json, metrics.csv, *.png
-docs/
-  ODD.md                     # Full ODD protocol documentation
-  cve_review.md              # Hand-verification CVE table with source URLs
-  demo_script.md             # 5-minute viva demo script
-  viva_qa.md                 # 15 likely viva questions with answers
 tests/                       # Unit tests for ingestion, model, remediation, explainer, and dashboard visuals
+README.md                    # Project overview and setup (repository root)
+cyber_twin/
+  .gitignore                 # Ignores local environments, caches, and secrets
+  AGENTS.md                  # Project requirements and safety boundaries
+  config.yaml                # Model assumptions and experiment settings
+  requirements.txt           # Python dependencies
+  app/
+    dashboard_template.html  # Standalone dashboard template
+    dashboard.html           # Exported standalone dashboard
+    streamlit_app.py         # Multi-page Streamlit entry point
+    pages/                   # Overview, Network Twin, Path Lab, Simulation, Fixes, Experiments
+    ui/                      # Shared theme and visualization helpers
+  data/
+    raw/                     # Bundled public reference snapshots
+    processed/               # Processed CVE and port-map tables
+    scenarios/               # Synthetic A, B, C network inputs
+  docs/                      # ODD, CVE review, demo script, viva Q&A
+  experiments/
+    run.py                   # Seeded batch experiment runner
+    results/                 # Saved JSON, CSV, and chart outputs
+  src/
+    agents/                  # Mesa agent classes
+    analysis/                # Statistics and path metrics
+    ingest/                  # Data loading, schemas, and scenario creation
+    llm/                     # Optional grounded local Ollama explainer
+    model/                   # ABM and standalone HTML exporter
+    remediate/               # Candidate fixes and verification logic
+    twin/                    # Firewall, graph, and path logic
+  tests/                     # Unit and integration tests
 ```
 
 ---
