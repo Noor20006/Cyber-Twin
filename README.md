@@ -142,4 +142,6 @@ tests/                       # Unit tests for ingestion, model, remediation, exp
 ---
 
 ## Optional LLM Layer (Grounded, Offline-Safe)
-`src/llm/explainer.py` retrieves verified descriptions directly from local `data/raw/ics-attack.json` and `icsa-*.json` advisories. It never invents devices, edges, or CVEs, and the entire project works **100% without Ollama**. If Ollama is running locally (`qwen2.5:3b` for 8 GB RAM, `llama3.1:8b` for 16 GB RAM), `explain_with_ollama()` can optionally rephrase verified summaries in plain English.
+The Path Lab keeps its deterministic, data-backed explanation as the source of truth. To request an additional plain-English draft, open **Optional local AI summary**, enter an Ollama model installed on this computer (default `qwen2.5:3b`), and select **Generate plain-English summary**.
+
+On Windows, install Ollama from [the official download page](https://ollama.com/download/windows), then run `ollama pull qwen2.5:3b` in PowerShell. Keep Ollama running locally at `http://127.0.0.1:11434`, then open Path Lab → Optional local AI summary. The app makes no cloud-model calls; if the local service or model is unavailable, it displays the deterministic explanation instead. AI text is labeled as a draft and must be checked against the route ledger. The prompt forbids adding route facts or giving operational attack instructions. The project still works fully without Ollama.

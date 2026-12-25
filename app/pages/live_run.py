@@ -54,8 +54,8 @@ if run:
     fig.update_layout(title="Hourly model state", xaxis_title="Simulated hour", yaxis_title="Device / event count",
                       height=380, template="plotly_dark", paper_bgcolor=PALETTE["panel"], plot_bgcolor=PALETTE["panel"],
                       font_color=PALETTE["text"], legend={"orientation": "h", "y": 1.12}, margin={"l": 16, "r": 16, "t": 70, "b": 18})
-    fig.update_xaxes(gridcolor="#27362A")
-    fig.update_yaxes(gridcolor="#27362A", rangemode="tozero")
+    fig.update_xaxes(gridcolor=PALETTE["line"])
+    fig.update_yaxes(gridcolor=PALETTE["line"], rangemode="tozero")
     st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
 
     st.markdown("### Simulation event ledger")

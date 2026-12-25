@@ -104,3 +104,23 @@ def explain_with_ollama(prompt_text, model="qwen2.5:3b", endpoint="http://127.0.
             return data.get("response", prompt_text).strip(), True
     except Exception:
         return prompt_text, False
+
+
+def explain_path_with_ollama(hops, cves_meta=None, techniques=None, advisories=None,
+                             model="qwen2.5:3b", endpoint="http://127.0.0.1:11434/api/generate"):
+    """Summarize an already-enumerated synthetic route using a local Ollama model.
+
+    The model receives only the deterministic route facts and is asked for a short,
+    non-operational explanation. The returned prose is a draft; the deterministic
+    explanation remains the source of truth.
+    """
+    verified_facts = explain_path_deterministic(hops, cves_meta, techniques, advisories)
+    prompt = (
+        "Write a plain-English explanation for a university viva in at most four sentences. "
+        "Use only the verified route facts below. Do not add devices, vulnerabilities, "
+        "services, techniques, probabilities, or other facts. Do not give commands, exploit "
+        "instructions, or advice for attacking a real system. State that this is a synthetic "
+        "simulation, not an observed or guaranteed real-world attack.\n\n"
+        f"VERIFIED ROUTE FACTS:\n{verified_facts[:10000]}"
+    )
+    return explain_with_ollama(prompt, model=model, endpoint=endpoint)

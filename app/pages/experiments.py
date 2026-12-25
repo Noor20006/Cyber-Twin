@@ -22,8 +22,8 @@ else:
         fig = go.Figure(go.Histogram(x=hours, nbinsx=28, marker_color=PALETTE["green"], opacity=.88))
         fig.update_layout(title="Time to modeled PLC outcome (hits only)", xaxis_title="Simulated hours", yaxis_title="Seeded runs",
                           height=380, template="plotly_dark", paper_bgcolor=PALETTE["panel"], plot_bgcolor=PALETTE["panel"], font_color=PALETTE["text"])
-        fig.update_xaxes(gridcolor="#27362A")
-        fig.update_yaxes(gridcolor="#27362A")
+        fig.update_xaxes(gridcolor=PALETTE["line"])
+        fig.update_yaxes(gridcolor=PALETTE["line"])
         st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
     with right:
         sensitivity = scenario_results.get("sensitivity", [])
@@ -38,7 +38,7 @@ else:
         fig.update_layout(title="Sensitivity compared with baseline", xaxis_title="Modeled PLC outcome (%)", barmode="group",
                           height=380, template="plotly_dark", paper_bgcolor=PALETTE["panel"], plot_bgcolor=PALETTE["panel"], font_color=PALETTE["text"],
                           margin={"l": 15, "r": 15, "t": 55, "b": 20})
-        fig.update_xaxes(gridcolor="#27362A", ticksuffix="%")
+        fig.update_xaxes(gridcolor=PALETTE["line"], ticksuffix="%")
         st.plotly_chart(fig, width="stretch", config={"displaylogo": False})
 
     comparison = [{"Scenario": key.replace("_", " "), "Outcome (%)": value.get("base", {}).get("p_plc", 0) * 100,

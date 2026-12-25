@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cyber Digital Twin · IT/OT SOC Console</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322D3EE' stroke-width='2'%3E%3Cpath d='M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2339FF14' stroke-width='2'%3E%3Cpath d='M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z'/%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0B1220;--panel:#131C2E;--panel2:#0E1626;--hover:#1A2740;
@@ -67,13 +67,15 @@ main{max-width:1480px;margin:0 auto;padding:16px 18px 40px}
 .g-sim{grid-template-columns:minmax(0,1fr) 380px}
 .g-paths{grid-template-columns:360px minmax(0,1fr)}
 @media(max-width:1100px){.g-4{grid-template-columns:repeat(2,1fr)}.g-map,.g-sim,.g-paths,.g-3,.g-2{grid-template-columns:1fr}}
+@media(max-width:600px){.g-4,.g-3,.g-2{grid-template-columns:1fr}}
 
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
 .card h2,.card h3{margin:0 0 8px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
 .card h3{font-size:13px;color:var(--text)}
 .muted{color:var(--muted);font-size:12px}
 .kpi{display:flex;flex-direction:column;gap:5px}
-.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.kpi .label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0}
+.kpi .label .badge{white-space:normal}
 .kpi .val{font-size:28px;font-weight:700;font-family:var(--mono);line-height:1.1}
 .kpi .sub{font-size:11.5px;color:var(--muted)}
 .callout{border-left:3px solid var(--amber);background:linear-gradient(90deg,rgba(245,158,11,.10),rgba(19,28,46,.9));padding:12px 15px;border-radius:0 var(--radius) var(--radius) 0}
@@ -156,6 +158,50 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .fix-check{display:flex;align-items:flex-start;gap:10px}
 .fix-check input{margin-top:3px;width:16px;height:16px;accent-color:var(--cyan);cursor:pointer}
 .race-card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+</style>
+<style>
+/* Unified Cyber Digital Twin palette: black, neon green, and burgundy. */
+:root{
+  --bg:#050806;--panel:#0B100C;--panel2:#080D09;--hover:#171015;
+  --border:#234029;--border2:#426346;--text:#E2FFD6;--muted:#A2C99A;
+  --cyan:#39FF14;--cyan-dim:rgba(57,255,20,.14);
+  --green:#39FF14;--green-dim:rgba(57,255,20,.14);
+  --amber:#681D36;--amber-dim:rgba(104,29,54,.22);
+  --red:#681D36;--red-dim:rgba(104,29,54,.22);
+  --blue:#39FF14;--blue-dim:rgba(57,255,20,.14);
+  --purple:#681D36;--purple-dim:rgba(104,29,54,.22);
+  --grey:#789578;
+}
+html,body{background:#050806;color:#E2FFD6}
+.topbar{background:rgba(5,8,6,.96)}
+.brand-logo{background:linear-gradient(135deg,rgba(57,255,20,.18),rgba(104,29,54,.28));border-color:#39FF14}
+.navtabs button.on,.scenario-pills button.on{color:#39FF14}
+.callout{border-left-color:#681D36;background:linear-gradient(90deg,rgba(104,29,54,.22),rgba(11,16,12,.9))}
+.callout.cyan,.callout.green{border-left-color:#39FF14;background:linear-gradient(90deg,rgba(57,255,20,.10),rgba(11,16,12,.9))}
+.callout.amber{border-left-color:#681D36;background:linear-gradient(90deg,rgba(104,29,54,.22),rgba(11,16,12,.9))}
+.edge-allowed,.edge-hot,.edge-attack-blue{stroke:#39FF14!important}
+.edge-attack,.edge-attack-alt,.edge-cut,.radar-ring,.radar-ring.blue{stroke:#681D36!important}
+.edge-blocked{stroke:#789578!important}
+.node-shape{stroke:#050806!important}
+.node-g:hover .node-shape,.node-g.selected .node-shape{stroke:#39FF14!important}
+.badge{background:#0B100C!important;color:#B6EF80!important;border-color:#426346!important}
+.b-amber,.b-red,.b-purple{background:rgba(104,29,54,.24)!important;color:#F0C3D0!important;border-color:#8A3854!important}
+.b-cyan,.b-green,.b-blue{background:rgba(57,255,20,.10)!important;color:#B6EF80!important;border-color:#426346!important}
+.b-grey{background:#0B100C!important;color:#A2C99A!important;border-color:#234029!important}
+.item-row.on{border-color:#39FF14;background:rgba(57,255,20,.08)}
+.hover-tip{border-color:#39FF14;background:rgba(5,8,6,.97)}
+.log-row.ok,.log-row.alert{background:rgba(104,29,54,.18);border-left-color:#681D36}
+.log-row.def,.log-row.fail{background:rgba(57,255,20,.07);border-left-color:#39FF14}
+input[type=range],.fix-check input,.toggle-chip input{accent-color:#39FF14}
+button.primary{background:rgba(57,255,20,.12);border-color:#39FF14;color:#B6EF80}
+button.active{background:#39FF14;border-color:#39FF14;color:#050806}
+button.danger{background:rgba(104,29,54,.24);border-color:#681D36;color:#F0C3D0}
+.map-shell{background:#050806}
+.svg-wrap{background:radial-gradient(circle at 25% 20%,rgba(57,255,20,.05),transparent 45%),radial-gradient(circle at 80% 75%,rgba(104,29,54,.10),transparent 40%),linear-gradient(rgba(35,64,41,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(35,64,41,.35) 1px,transparent 1px);background-size:100% 100%,100% 100%,28px 28px,28px 28px}
+.brand-logo svg{stroke:#39FF14!important}.hop-dot{color:#E2FFD6!important}
+.navtabs button:hover{color:#E2FFD6;background:rgba(57,255,20,.04)}
+tr:hover td{background:rgba(57,255,20,.035)}
+a{color:#B6EF80}
 </style>
 </head>
 <body>
@@ -1478,5 +1524,48 @@ window.CYBER_TWIN_DATA = {"config":{"max_steps":336,"attacker":{"strategy":"util
   renderAll();
 })();
 </script>
+  <script>
+  // Recolor values assigned by the dashboard renderers so SVGs and inline styles
+  // follow the same three-family palette on every tab, including future redraws.
+  (() => {
+    const replacements = [
+      [/#(?:22D3EE|22C55E|3B82F6|86EFAC|93C5FD|CBD5E1)/gi, "#39FF14"],
+      [/#(?:F59E0B|EF4444|A855F7|FCD34D|FCA5A5|D8B4FE)/gi, "#681D36"],
+      [/#(?:0B1220|131C2E|0E1626|1A2740|09101D)/gi, "#050806"],
+      [/#(?:E6EDF7|E2FFD6|94A3B8|FFFFFF|FFF|CBD5E1)/gi, "#E2FFD6"],
+      [/#(?:06101B|111)/gi, "#050806"],
+      [/rgba\(34,\s*211,\s*238/gi, "rgba(57,255,20"],
+      [/rgba\(34,\s*197,\s*94/gi, "rgba(57,255,20"],
+      [/rgba\(59,\s*130,\s*246/gi, "rgba(57,255,20"],
+      [/rgba\(245,\s*158,\s*11/gi, "rgba(104,29,54"],
+      [/rgba\(239,\s*68,\s*68/gi, "rgba(104,29,54"],
+      [/rgba\(168,\s*85,\s*247/gi, "rgba(104,29,54"],
+      [/rgba\(100,\s*116,\s*139/gi, "rgba(120,149,120"],
+      [/rgba\(11,\s*18,\s*32/gi, "rgba(5,8,6"],
+      [/rgba\(19,\s*28,\s*46/gi, "rgba(11,16,12"],
+      [/rgba\(255,\s*255,\s*255/gi, "rgba(57,255,20"],
+    ];
+    const recolor = (value) => replacements.reduce((text, [pattern, color]) => text.replace(pattern, color), value);
+    const normalize = (root) => {
+      const elements = [root, ...(root.querySelectorAll ? root.querySelectorAll("*") : [])];
+      for (const element of elements) {
+        for (const attribute of ["fill", "stroke", "color", "stop-color", "style"]) {
+          if (element.hasAttribute?.(attribute)) {
+            const value = element.getAttribute(attribute);
+            const updated = recolor(value);
+            if (updated !== value) element.setAttribute(attribute, updated);
+          }
+        }
+      }
+    };
+    normalize(document.body);
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "attributes") normalize(mutation.target);
+        for (const node of mutation.addedNodes) if (node.nodeType === 1) normalize(node);
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["fill", "stroke", "color", "stop-color", "style"] });
+  })();
+  </script>
 </body>
 </html>

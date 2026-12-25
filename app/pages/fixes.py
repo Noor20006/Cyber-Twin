@@ -28,7 +28,7 @@ else:
             "Remaining modeled paths": item["paths"],
             "PLC outcome (%)": item["p"] * 100,
             "95% interval": f"{item['lo'] * 100:.1f}–{item['hi'] * 100:.1f}%",
-            "Median hours": item["median"] if item["median"] is not None else "—",
+            "Median hours": str(item["median"]) if item["median"] is not None else "—",
         } for item in fixes])
         st.dataframe(frame, width="stretch", hide_index=True)
         plot = px.bar(frame.head(8), x="PLC outcome (%)", y="Candidate", color="Kind", orientation="h",
@@ -36,7 +36,7 @@ else:
                       title="Modeled PLC outcome after candidate fixes")
         plot.update_layout(height=390, template="plotly_dark", paper_bgcolor=PALETTE["panel"], plot_bgcolor=PALETTE["panel"],
                            font_color=PALETTE["text"], margin={"l": 10, "r": 15, "t": 55, "b": 15}, yaxis={"autorange": "reversed"})
-        plot.update_xaxes(gridcolor="#27362A", ticksuffix="%")
+        plot.update_xaxes(gridcolor=PALETTE["line"], ticksuffix="%")
         st.plotly_chart(plot, width="stretch", config={"displaylogo": False})
         with st.expander("Inspect the recorded change set"):
             for item in fixes:

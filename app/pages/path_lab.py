@@ -4,7 +4,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from app.ui.shared import get_context, load_reference_data, page_header, path_walker_html, route_checks
-from src.llm.explainer import explain_path_deterministic
+from src.llm.explainer import explain_path_deterministic, explain_path_with_ollama
 from src.twin.graph import attack_paths
 
 name, site, graph, _, _ = get_context()
@@ -31,7 +31,7 @@ else:
     metrics[3].metric("SCENARIO", name.replace("_", " "), "selected in sidebar")
 
     st.markdown("<div class='section-kicker'>HOP-BY-HOP ROUTE PLAYBACK</div>", unsafe_allow_html=True)
-    components.html(path_walker_html(path, site), height=390, scrolling=True)
+    components.html(path_walker_html(path, site), height=480, scrolling=True)
 
     rows = []
     for number, hop in enumerate(path, 1):
@@ -60,4 +60,26 @@ else:
 
     with st.expander("Read the deterministic path explanation"):
         techniques, advisories = load_reference_data()
-        st.text(explain_path_deterministic(path, site["cves"], techniques, advisories))
+        deterministic_explanation = explain_path_deterministic(path, site["cves"], techniques, advisories)
+        st.text(deterministic_explanation)
+
+    with st.expander("Optional local AI summary"):
+        st.caption("Uses Ollama on this computer only. The AI summary is a draft; the deterministic explanation and route ledger remain the source of truth.")
+        st.link_button("Download Ollama for Windows", "https://ollama.com/download/windows")
+        st.caption("After installing Ollama, run `ollama pull qwen2.5:3b` in PowerShell and keep Ollama running. Then return here and generate the summary.")
+        model_name = st.text_input("Local Ollama model", value="qwen2.5:3b", key=f"ollama_model_{name}")
+        if st.button("Generate plain-English summary", key=f"ollama_explain_{name}_{route_index}"):
+            with st.spinner("Asking the local model to summarize verified route facts…"):
+                summary, used_local_model = explain_path_with_ollama(
+                    path,
+                    site["cves"],
+                    techniques,
+                    advisories,
+                    model=model_name.strip() or "qwen2.5:3b",
+                )
+            if used_local_model and summary.strip():
+                st.info(summary)
+                st.caption("AI-generated draft. Check each statement against the deterministic explanation above.")
+            else:
+                st.warning("Local Ollama is unavailable or the model is not installed. Showing the deterministic explanation instead.")
+                st.text(deterministic_explanation)

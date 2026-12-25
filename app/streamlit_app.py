@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 from app.ui.shared import ROOT as PROJECT_ROOT, SCENARIOS, apply_theme
 
 st.set_page_config(
-    page_title="Cyber Twin · Plant Security Console",
+    page_title="Cyber Digital Twin · IT/OT Simulation Console",
     page_icon="🟢",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -24,7 +24,7 @@ apply_theme()
 
 with st.sidebar:
     st.markdown("<div class='eyebrow'>LOCAL SIMULATION // OFFLINE</div>", unsafe_allow_html=True)
-    st.markdown("## CYBER TWIN")
+    st.markdown("## CYBER DIGITAL TWIN")
     st.caption("Synthetic IT/OT network · Agent-based simulation")
     st.divider()
     st.selectbox(
@@ -40,20 +40,20 @@ with st.sidebar:
     st.slider("Defender response delay (hours)", 1, 24, 8, key="run_delay")
     st.caption("Parameters apply to the live single-run simulator. Batch charts use the saved experiment settings.")
     st.divider()
-    st.markdown("<span class='status-pill'>● SYNTHETIC DATA ONLY</span>", unsafe_allow_html=True)
+    st.markdown("<span class='status-pill'>SYNTHETIC DATA ONLY</span>", unsafe_allow_html=True)
 
 pages = {
     "COMMAND": [
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "overview.py"), title="Overview", icon="🛰️", default=True),
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "network.py"), title="Network Twin", icon="🕸️"),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "overview.py"), title="Overview", default=True),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "network.py"), title="Network Twin"),
     ],
     "ANALYSIS": [
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "path_lab.py"), title="Path Lab", icon="🧭"),
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "live_run.py"), title="Live Simulation", icon="⏱️"),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "path_lab.py"), title="Path Lab"),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "live_run.py"), title="Live Simulation"),
     ],
     "DEFENSE & RESEARCH": [
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "fixes.py"), title="Fix Planner", icon="🛠️"),
-        st.Page(str(PROJECT_ROOT / "app" / "pages" / "experiments.py"), title="Experiments", icon="📊"),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "fixes.py"), title="Fix Planner"),
+        st.Page(str(PROJECT_ROOT / "app" / "pages" / "experiments.py"), title="Experiments"),
     ],
 }
 
