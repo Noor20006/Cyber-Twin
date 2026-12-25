@@ -91,6 +91,16 @@ The Streamlit dashboard is split into **Overview, Network Twin, Path Lab, Live S
 .\.venv\Scripts\streamlit.exe run app/streamlit_app.py
 ```
 
+### Deploy online with Streamlit Community Cloud
+
+The **Deploy** button in a locally running dashboard does not publish the app by itself. Deploy it from [Streamlit Community Cloud](https://share.streamlit.io/):
+
+1. Sign in with the GitHub account that can access this repository and select **Create app** → **Yup, I have an app**.
+2. Set repository to `Noor20006/Cyber-Twin`, branch to `main`, and main file path to `cyber_twin/app/streamlit_app.py`.
+3. In **Advanced settings**, choose Python 3.12, then select **Deploy**.
+
+The dependency file is `cyber_twin/app/requirements.txt`, beside the app entry point. After code changes, push them to `main` for Cloud to rebuild. If a build fails, check the app's **Manage app** logs.
+
 ---
 
 ## Key Measured Results (500 Seeded Runs per Scenario)
@@ -113,7 +123,6 @@ The Streamlit dashboard is split into **Overview, Network Twin, Path Lab, Live S
 ## Project Layout
 
 ```text
-tests/                       # Unit tests for ingestion, model, remediation, explainer, and dashboard visuals
 README.md                    # Project overview and setup (repository root)
 cyber_twin/
   .gitignore                 # Ignores local environments, caches, and secrets
@@ -123,6 +132,7 @@ cyber_twin/
   app/
     dashboard_template.html  # Standalone dashboard template
     dashboard.html           # Exported standalone dashboard
+    requirements.txt         # Dependencies for Streamlit Community Cloud
     streamlit_app.py         # Multi-page Streamlit entry point
     pages/                   # Overview, Network Twin, Path Lab, Simulation, Fixes, Experiments
     ui/                      # Shared theme and visualization helpers
